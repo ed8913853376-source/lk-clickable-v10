@@ -45,7 +45,10 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                     <?php if ($G['rail']): ?><button type="button" class="ym-similar" data-ym-similar><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 7h8M3 17h8" stroke="currentColor" stroke-width="2"/></svg>Похожие</button><?php endif; ?>
                 </div>
                 <div class="ym-info">
-                    <?php if ($G['section']): ?><a class="ym-badge" href="<?= gmcE($G['section']['url']) ?>"><?= gmcE($G['section']['name']) ?></a><?php endif; ?>
+                    <div class="ym-badges">
+                        <span class="ym-sale" data-ym-sale<?= $disc ? '' : ' hidden' ?>>Скидка <span data-ym-sale-v>−<?= $disc ?>%</span></span>
+                        <?php if ($G['section']): ?><a class="ym-badge" href="<?= gmcE($G['section']['url']) ?>"><?= gmcE($G['section']['name']) ?></a><?php endif; ?>
+                    </div>
                     <h1 class="ym-h1"><?php if ($G['brand']): ?><a class="ym-brand" href="<?= SITE_DIR ?>search/?q=<?= urlencode($G['brand']) ?>"><?= gmcE($G['brand']) ?> ›</a> <?php endif; ?><?= gmcE($G['name']) ?></h1>
                     <div class="ym-sub">
                         <?= gmcStock($G) ?>
@@ -210,6 +213,21 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
             <?php endif; ?>
         </aside>
     </div>
+
+    <?php if (!empty($G['recs'])): ?>
+        <section class="ym-recs">
+            <h2 class="ym-h2">Рекомендуем</h2>
+            <div class="ym-recs__grid">
+                <?php foreach ($G['recs'] as $it): ?>
+                    <a class="ym-card" href="<?= gmcE($it['url']) ?>">
+                        <span class="ym-card__ph"><?php if ($it['img']): ?><img src="<?= gmcE($it['img']) ?>" alt="" loading="lazy"><?php endif; ?></span>
+                        <b><?= $it['price'] > 0 ? 'от ' . gmcMoney($it['price']) : 'Цена по запросу' ?></b>
+                        <span class="ym-card__t"><?= gmcE($it['name']) ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
 
     <?php if (count($G['offers']) > 2): ?>
         <div class="gmc ym-modal" data-ym-modal hidden>

@@ -310,6 +310,22 @@ if ($secId) {
     }
 }
 
+/* ---------- «Рекомендуем»: популярные товары из других разделов ---------- */
+$GM['recs'] = [];
+$rf = ['IBLOCK_ID' => $IB, 'ACTIVE' => 'Y', '!ID' => $ID, '!PREVIEW_PICTURE' => false];
+if ($secId) {
+    $rf['!SECTION_ID'] = $secId;
+}
+$r = CIBlockElement::GetList(['SHOW_COUNTER' => 'DESC', 'SORT' => 'ASC'], $rf, false, ['nTopCount' => 12], ['ID', 'IBLOCK_ID', 'NAME', 'DETAIL_PAGE_URL', 'PREVIEW_PICTURE', 'PROPERTY_MINIMUM_PRICE']);
+while ($e = $r->GetNext()) {
+    $GM['recs'][] = [
+        'name' => $e['~NAME'],
+        'url' => $e['~DETAIL_PAGE_URL'],
+        'img' => $gmImg($e['PREVIEW_PICTURE'], 400, 400),
+        'price' => (float)$e['PROPERTY_MINIMUM_PRICE_VALUE'],
+    ];
+}
+
 /* ---------- тексты ---------- */
 $GM['desc'] = (string)($arResult['~DETAIL_TEXT'] ?? '');
 $GM['short'] = trim(strip_tags((string)($arResult['~PREVIEW_TEXT'] ?? '')));

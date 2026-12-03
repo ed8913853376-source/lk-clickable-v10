@@ -26,6 +26,7 @@
       root.querySelectorAll('[data-gmc-price]').forEach(function (e) { e.textContent = cur.price > 0 ? money(cur.price) : 'Цена по запросу'; });
       root.querySelectorAll('[data-gmc-old]').forEach(function (e) { e.textContent = money(cur.base); e.hidden = !disc; });
       root.querySelectorAll('[data-gmc-disc]').forEach(function (e) { e.textContent = '−' + disc + '%'; e.hidden = !disc; });
+      root.querySelectorAll('[data-ym-sale]').forEach(function (e) { e.hidden = !disc; var v = e.querySelector('[data-ym-sale-v]'); if (v) v.textContent = '−' + disc + '%'; });
       root.querySelectorAll('[data-gmc-stock]').forEach(function (e) { e.textContent = cur.avail ? 'В наличии' : 'Под заказ'; e.classList.toggle('is-in', !!cur.avail); });
       root.querySelectorAll('[data-gmc-add]').forEach(function (b) {
         b.dataset.id = cur.id; b.classList.remove('is-done'); b.textContent = 'В корзину';

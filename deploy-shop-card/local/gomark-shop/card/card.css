@@ -382,3 +382,13 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
 .gmc--m .ym-empty{background:var(--tile);border-radius:20px;padding:20px 24px;font-size:14px;line-height:20px;max-width:720px}
 .gmc--m .ym-empty b{display:block;font-size:16px;margin-bottom:6px}.gmc--m .ym-empty p{margin:0;color:var(--mute)}
 @media (max-width:1023px){.gmc--m .ym-login,.gmc--m .ym-perks,.gmc--m .ym-promo{grid-column:auto}.gmc--m .ym-seller{grid-column:1/-1}}
+
+/* ===== v5: плашка скидки над названием, «Рекомендуем» на всю ширину ===== */
+.gmc--m .ym-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.gmc--m .ym-badges .ym-badge{margin-bottom:0}
+.gmc--m .ym-sale{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:7px 7px 7px 2px;background:linear-gradient(90deg,#ff5226,#ff8a00);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transform:rotate(-2deg)}
+.gmc--m .ym-recs{margin-top:56px}
+.gmc--m .ym-recs__grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 16px}
+@media (max-width:1279px){.gmc--m .ym-recs__grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1023px){.gmc--m .ym-recs__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:767px){.gmc--m .ym-recs{margin-top:32px}.gmc--m .ym-recs__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}
