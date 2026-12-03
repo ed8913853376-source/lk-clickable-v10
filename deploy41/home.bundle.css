@@ -955,7 +955,8 @@
 @media (min-width:1069px){.gm-home .gm-about-hero{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gm-home .gm-about-hero{margin-bottom:0}
 .gm-home .g4{--g4-gap:8px;gap:8px;padding:8px 0;margin-top:0}
-.gm-home .g4.g4-after{padding:0 0 8px}
+.gm-home .g4.g4-after{padding:8px 0}
+.gm-home .gm-heroes{margin-bottom:0}
 .gm-home .g4 .g4-row2, .gm-home .g4 #three-banners{gap:8px}
 .gm-home .g4 #one-c{background:transparent;column-gap:8px}
 .gm-home .g4 #one-c>.g4-onec-main, .gm-home .g4 #one-c>.g4-onec-list{background:#f4f4f4;border:0}
