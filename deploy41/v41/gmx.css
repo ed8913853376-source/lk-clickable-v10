@@ -233,5 +233,14 @@
 .gmx .gmx-onec-text .gmx-lead{max-width:560px}.gmx .gmx-onec-text .gmx-actions{margin-top:16px}
 @media (max-width:1068px){.gmx .gmx-onec{grid-template-columns:1fr;height:auto}.gmx .gmx-onec img{height:clamp(280px,50vw,480px)}}
 @media (max-width:734px){.gmx .gmx-onec-text{padding:32px 16px}}
+/* v41.11: ряд выбора баз — крупнее, поле списка короче и скруглено, отступ до выбранных баз */
+.gmx .gmx-cloud .g4-chips{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:center!important}
+.gmx .gmx-cloud .g4-chips .g4-chip{height:52px!important;min-height:52px!important;padding:0 22px!important;border-radius:12px!important;font-size:17px!important;line-height:22px!important}
+.gmx .gmx-cloud .g4-chips .g4-select{flex:0 1 auto!important;width:auto!important;min-width:260px!important;max-width:340px!important;height:52px!important;min-height:52px!important;padding:0 40px 0 18px!important;border:1px solid #c6c6c6!important;border-radius:12px!important;font-size:17px!important;background-color:#fff!important}
+.gmx .gmx-cloud .g4-chips .g4-select:focus{outline:2px solid var(--b);outline-offset:1px}
+.gmx .gmx-bases{margin-top:12px!important}
+.gmx .gmx-base{border-radius:12px}
+@media (min-width:1069px) and (max-height:860px){.gmx .gmx-cloud .g4-chips .g4-chip,.gmx .gmx-cloud .g4-chips .g4-select{height:46px!important;min-height:46px!important}}
+@media (max-width:734px){.gmx .gmx-cloud .g4-chips .g4-select{flex:1 1 100%!important;max-width:none!important}}
 /* шрифт верхнего меню — как на макете (только на странице с этой главной) */
 body:has(.gmx) .header__top-part :is(a,span,div,button){font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif}
