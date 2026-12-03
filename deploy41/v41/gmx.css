@@ -1,0 +1,120 @@
+/* GOMARK — главная v41 (макет «АБ»). Всё внутри .gmx; калькулятор и форма — стили v40 (home.bundle.css). */
+.gmx{--b:#0f62fe;--bh:#0353e9;--t:#161616;--t2:#525252;--l:#f4f4f4;--g:8px;font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif;color:var(--t);background:#fff;display:flex;flex-direction:column;gap:var(--g);padding-bottom:var(--g)}
+.gmx *{box-sizing:border-box}
+.gmx :is(h1,h2,h3,p){margin:0}
+.gmx img{display:block;max-width:100%}
+.gmx .gmx-eyebrow{font-size:14px;line-height:18px;letter-spacing:.16px;color:var(--t2)}
+.gmx .gmx-h1,.gmx .gmx-h2{font-weight:300;font-size:60px;line-height:70px;letter-spacing:0;color:inherit}
+.gmx .gmx-h3{font-weight:300;font-size:48px;line-height:56px;color:inherit}
+.gmx .gmx-h4{font-weight:300;font-size:32px;line-height:40px;color:inherit}
+.gmx .gmx-h6{font-weight:600;font-size:16px;line-height:24px;color:inherit}
+.gmx .gmx-lead{font-size:20px;line-height:28px}
+.gmx .gmx-lead-l{font-size:24px;line-height:32px}
+.gmx .gmx-body{font-size:16px;line-height:24px}
+.gmx .gmx-body-l{font-size:20px;line-height:28px}
+.gmx .gmx-arrow{width:20px;height:20px;flex:none;fill:none;stroke:currentColor}
+.gmx .gmx-link{display:inline-flex;align-items:center;gap:8px;font-size:16px;line-height:22px;color:var(--b);text-decoration:none}
+.gmx .gmx-link:hover{color:var(--bh)}.gmx .gmx-link:hover .gmx-arrow{transform:translateX(4px)}
+.gmx .gmx-arrow{transition:transform .15s}
+.gmx .gmx-btn{display:inline-flex;justify-content:space-between;align-items:center;gap:48px;min-width:256px;height:48px;padding:0 16px 0 15px;border:1px solid var(--b);border-radius:4px;background:var(--b);color:#fff;font-size:16px;line-height:22px;text-decoration:none}
+.gmx .gmx-btn:hover{background:var(--bh);border-color:var(--bh);color:#fff}
+.gmx .gmx-btn-o{background:transparent;color:var(--b)}.gmx .gmx-btn-o:hover{background:#edf5ff;color:var(--b);border-color:var(--b)}
+.gmx .gmx-actions{display:flex;flex-wrap:wrap;gap:16px}
+/* первый экран (А) */
+.gmx .gmx-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;min-height:640px}
+.gmx .gmx-hero-text{padding:96px 0 64px 32px;display:flex;flex-direction:column}
+.gmx .gmx-hero .gmx-h1{margin-top:16px}
+.gmx .gmx-hero .gmx-lead{margin-top:24px;max-width:560px}
+.gmx .gmx-hero-img{width:100%;height:100%;min-height:640px;object-fit:cover}
+.gmx .gm-hero-login-fields,.gmx .gm-hero-login-field{width:100%;max-width:none}
+.gmx .gm-hero-login{margin-top:40px;display:flex;flex-direction:column;gap:8px;max-width:528px}
+.gmx .gm-hero-login-title{font-size:14px;line-height:18px;color:var(--t2);font-weight:400}
+.gmx .gm-hero-login input[type=text]{width:100%;height:48px;padding:0 16px;border:0;border-bottom:1px solid #8d8d8d;border-radius:0;background:var(--l);font:inherit;font-size:16px;color:var(--t)}
+.gmx .gm-hero-login input[type=text]:focus{outline:2px solid var(--b);outline-offset:-2px}
+.gmx .gm-hero-login-actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
+.gmx .gm-about-button{display:inline-flex;justify-content:space-between;align-items:center;gap:48px;min-width:256px;height:48px;padding:0 16px 0 15px;border:1px solid var(--b);border-radius:4px;background:var(--b);color:#fff;font:inherit;font-size:16px;line-height:22px;cursor:pointer;text-decoration:none}
+.gmx .gm-about-button svg{width:20px;height:20px}
+.gmx .gm-about-button-outline{background:transparent;color:var(--b)}
+.gmx .gm-about-button:hover{background:var(--bh);border-color:var(--bh);color:#fff}
+.gmx .gm-about-button-outline:hover{background:#edf5ff;color:var(--b);border-color:var(--b)}
+.gmx .gm-hero-login-forgot{margin-top:8px;font-size:14px;line-height:18px;color:var(--b);align-self:flex-start}
+/* чем помочь */
+.gmx .gmx-help{padding:56px 32px 56px;display:flex;flex-direction:column;gap:16px}
+.gmx .gmx-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g)}
+.gmx .gmx-tile{display:flex;gap:16px;min-height:160px;padding:16px;background:var(--l);border-radius:4px;color:var(--t);text-decoration:none;transition:background .15s}
+.gmx .gmx-tile:hover{background:#e8e8e8;color:var(--t)}
+.gmx .gmx-tile img{width:100px;height:100px;border-radius:2px;object-fit:cover;flex:none}
+.gmx .gmx-tile-text{display:flex;flex-direction:column;gap:4px}
+.gmx .gmx-tile-title{font-size:16px;line-height:22px}
+.gmx .gmx-tile-desc{font-size:14px;line-height:18px;color:var(--t2)}
+/* облако — калькулятор v40 на серой полосе */
+.gmx .g4.gmx-cloud{padding:0;gap:0}
+.gmx .gmx-cloud .g4-order{background:var(--l);border:0;padding:48px 32px 56px}
+.gmx .gmx-cloud .g4-order h2,.gmx .gmx-cloud .g4-order h2 *{color:var(--t)!important;font-weight:300}
+.gmx .gmx-cloud .g4-calc{background:#fff;padding:32px}
+.gmx .gmx-cloud .g4-sum{border:0}
+/* направления */
+.gmx .gmx-dir{display:flex;flex-direction:column;gap:var(--g)}
+.gmx .gmx-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:56px 32px 40px;align-items:start}
+.gmx .gmx-intro .gmx-h2{margin-top:8px}
+.gmx .gmx-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g)}
+.gmx .gmx-bigtile{background:var(--l);display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:48px 32px 0;min-height:640px;overflow:hidden}
+.gmx .gmx-bigtile .gmx-h3{margin-top:4px}
+.gmx .gmx-bigtile .gmx-links{display:flex;gap:32px;margin:16px 0 24px}
+.gmx .gmx-bigtile img{margin-top:auto;width:100%;max-width:560px;height:400px;object-fit:contain}
+.gmx .gmx-dark{background:var(--t);color:#f4f4f4}.gmx .gmx-dark .gmx-eyebrow{color:#c6c6c6}.gmx .gmx-dark .gmx-link{color:#78a9ff}.gmx .gmx-dark .gmx-link:hover{color:#a6c8ff}
+.gmx .gmx-multiply{mix-blend-mode:multiply}
+.gmx .gmx-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g)}
+.gmx .gmx-card{position:relative;background:var(--l);padding:32px;display:flex;flex-direction:column;gap:8px;min-height:560px}
+.gmx .gmx-card img{width:100%;height:240px;object-fit:cover;margin-top:16px}
+.gmx .gmx-card .gmx-link{margin-top:auto;padding-top:24px}
+.gmx .gmx-stretch::after{content:"";position:absolute;inset:0}
+.gmx .gmx-card:hover{background:#e8e8e8}
+/* товар крупно */
+.gmx .gmx-product{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:72px 32px 24px}
+.gmx .gmx-product .gmx-lead{max-width:760px}
+.gmx .gmx-product .gmx-actions{justify-content:center;margin-top:8px}
+.gmx .gmx-product img{width:100%;max-width:1200px;height:auto;aspect-ratio:1774/887;object-fit:contain;margin-top:24px}
+/* сервис */
+.gmx .gmx-service{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g)}
+.gmx .gmx-service-text{background:var(--l);padding:48px 32px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.gmx .gmx-service img{width:100%;height:100%;min-height:560px;object-fit:cover}
+.gmx .gmx-steps{list-style:none;margin:16px 0 8px;padding:0;align-self:stretch}
+.gmx .gmx-steps li{display:flex;gap:24px;padding:16px 0;border-top:1px solid #c6c6c6}
+.gmx .gmx-steps li::before{content:none!important}
+.gmx .gmx-step-n{font-weight:300;font-size:32px;line-height:40px;color:var(--b);width:40px;flex:none}
+.gmx .gmx-steps b{display:block;font-weight:600;font-size:16px;line-height:24px}
+.gmx .gmx-steps li span span{display:block;font-size:16px;line-height:24px;color:var(--t2)}
+/* почему */
+.gmx .gmx-why{padding:56px 32px;display:flex;flex-direction:column;gap:32px}
+.gmx .gmx-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g)}
+.gmx .gmx-fact{background:var(--l);padding:16px 16px 32px;display:flex;flex-direction:column;gap:8px}
+.gmx .gmx-fact b{font-weight:300;font-size:32px;line-height:40px}
+.gmx .gmx-fact span{font-size:16px;line-height:24px;color:var(--t2)}
+/* заявка */
+.gmx .gmx-cta{background:var(--t);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:48px 32px 64px;align-items:end}
+.gmx .gmx-cta .gmx-eyebrow{color:#c6c6c6}.gmx .gmx-cta .gmx-h2{margin:8px 0 16px}.gmx .gmx-cta .gmx-lead{color:#f4f4f4;max-width:560px}
+.gmx .gmx-btn-onDark{color:#78a9ff;border-color:#78a9ff}.gmx .gmx-btn-onDark:hover{background:#262626;color:#a6c8ff;border-color:#a6c8ff}
+/* планшет */
+@media (max-width:1068px){
+.gmx .gmx-h1,.gmx .gmx-h2{font-size:42px;line-height:50px}.gmx .gmx-h3{font-size:36px;line-height:44px}
+.gmx .gmx-hero{grid-template-columns:1fr;gap:0}.gmx .gmx-hero-text{padding:48px 24px}.gmx .gmx-hero-img{min-height:360px;height:360px}
+.gmx .gmx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gmx .gmx-intro,.gmx .gmx-service,.gmx .gmx-cta{grid-template-columns:1fr}
+.gmx .gmx-three{grid-template-columns:1fr}.gmx .gmx-card{min-height:0}
+.gmx .gmx-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gmx .gmx-service img{min-height:360px;height:360px}
+.gmx .gmx-cloud .g4-order{padding:40px 24px}
+}
+/* телефон */
+@media (max-width:734px){
+.gmx .gmx-h1,.gmx .gmx-h2{font-size:32px;line-height:40px}.gmx .gmx-h3{font-size:28px;line-height:36px}.gmx .gmx-h4{font-size:24px;line-height:32px}
+.gmx .gmx-lead,.gmx .gmx-body-l{font-size:18px;line-height:26px}.gmx .gmx-lead-l{font-size:20px;line-height:28px}
+.gmx .gmx-hero-text,.gmx .gmx-help,.gmx .gmx-intro,.gmx .gmx-why,.gmx .gmx-product,.gmx .gmx-service-text,.gmx .gmx-cta,.gmx .gmx-card{padding-left:16px;padding-right:16px}
+.gmx .gmx-tiles,.gmx .gmx-big,.gmx .gmx-facts{grid-template-columns:1fr}
+.gmx .gmx-bigtile{min-height:0;padding:32px 16px 0}.gmx .gmx-bigtile img{height:280px}
+.gmx .gmx-btn,.gmx .gm-about-button{min-width:0;width:100%}
+.gmx .gmx-cloud .g4-calc{padding:16px}
+}
+/* шрифт верхнего меню — как на макете (только на странице с этой главной) */
+body:has(.gmx) .header__top-part :is(a,span,div,button){font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif}
