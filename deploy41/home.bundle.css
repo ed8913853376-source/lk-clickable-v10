@@ -968,4 +968,5 @@
 /* маркеры списков шаблона (квадратики li::before) внутри главной не нужны */
 .gm-home li::before{content:none!important;display:none!important}
 /* светлая линия под шапкой — только на странице с главной */
-body:has(.gm-home) .header__inner{border-bottom-color:transparent}
+body:has(.gm-home) .header__inner{border-bottom:0!important}
+body:has(.gm-home) header.header{background:transparent}
