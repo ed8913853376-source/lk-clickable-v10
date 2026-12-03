@@ -159,5 +159,10 @@
 @media (max-width:1068px){.gmx .gmx-feature{grid-template-columns:1fr;height:auto}.gmx .gmx-feature img{height:clamp(280px,50vw,480px)}}
 @media (max-width:734px){.gmx .gmx-feature-text{padding:32px 16px}}
 .gmx .gmx-hero{column-gap:0}.gmx .gmx-hero-text{padding-right:32px}
+/* v41.3: «Рабочее место кассира» — высота от ширины экрана, картинка заполняет остаток */
+.gmx .gmx-product{height:clamp(680px,56vw,1040px);padding:clamp(48px,4.6vw,88px) 32px clamp(16px,1.6vw,32px)}
+.gmx .gmx-product img{mix-blend-mode:multiply;flex:1 1 0;min-height:0;width:100%;max-width:none;height:auto;aspect-ratio:auto;object-fit:contain;margin-top:clamp(16px,2vw,40px)}
+@media (max-width:1068px){.gmx .gmx-product{height:clamp(620px,90vw,860px)}}
+@media (max-width:734px){.gmx .gmx-product{height:clamp(560px,150vw,720px);padding:40px 16px 16px}}
 /* шрифт верхнего меню — как на макете (только на странице с этой главной) */
 body:has(.gmx) .header__top-part :is(a,span,div,button){font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif}
