@@ -119,6 +119,23 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                     <?php endif; ?>
                 </div>
             </section>
+
+            <section class="ym-sec ym-row" id="gmc-reviews">
+                <div class="ym-row__h">
+                    <h2 class="ym-h2">Отзывы и вопросы</h2>
+                    <div class="ym-rate"><b>—</b><span class="ym-stars" aria-hidden="true">★★★★★</span><small>Пока нет оценок</small></div>
+                    <div class="ym-rate__btns">
+                        <?= gmcFormBtn($G, 'Написать отзыв', 'ym-pill', 'feedback') ?>
+                        <?= gmcFormBtn($G, 'Задать вопрос', 'ym-pill') ?>
+                    </div>
+                </div>
+                <div class="ym-row__c">
+                    <div class="ym-empty">
+                        <b>Купили этот товар?</b>
+                        <p>Расскажите, как он работает у вас: отзыв поможет другим выбрать кассу. Вопросы по подключению и настройке — отвечаем в рабочее время.</p>
+                    </div>
+                </div>
+            </section>
         </div>
 
         <aside class="ym-aside">
@@ -152,6 +169,13 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                     </div>
                 </div>
             </div>
+            <?php global $USER; if (!(is_object($USER) && $USER->IsAuthorized())): ?>
+                <div class="ym-login">
+                    <span class="ym-login__ava" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+                    <span class="ym-login__t"><b>Войдите в личный кабинет</b><small>Заказы, счета и документы в одном месте</small></span>
+                    <a class="ym-login__btn" href="<?= SITE_DIR ?>auth/?backurl=<?= urlencode($GLOBALS['APPLICATION']->GetCurPage()) ?>">Войти</a>
+                </div>
+            <?php endif; ?>
             <div class="ym-tile">
                 <div class="ym-tile__h">Доставка и подключение</div>
                 <ul class="ym-deliv">
@@ -159,13 +183,31 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                     <li><b>Доставка</b> — по Томску и транспортной компанией по России</li>
                     <li><b>Подключение</b> — регистрация в ФНС, настройка с 1С</li>
                 </ul>
+                <?= gmcFormBtn($G, '<i aria-hidden="true">⌖</i><span>Рассчитать доставку в ваш город<small>Ответим с ценой и сроком</small></span>', 'ym-addr') ?>
                 <?php if ($G['warranty']): ?><div class="ym-tile__foot"><span>Гарантия производителя</span><span><?= gmcE($G['warranty']) ?></span></div><?php endif; ?>
             </div>
             <div class="ym-seller">
                 <span class="ym-seller__ava">G</span>
-                <span class="ym-seller__t"><b>GoMark</b><small>Продавец · Томск</small></span>
+                <span class="ym-seller__t"><b>GoMark</b><small>Продавец · сервисный центр в Томске</small></span>
                 <?= gmcFormBtn($G, 'Задать вопрос', 'ym-seller__btn') ?>
             </div>
+            <ul class="ym-perks">
+                <li><i>✓</i>Регистрация кассы в ФНС и подключение к ОФД</li>
+                <li><i>✓</i>Настройка обмена с 1С</li>
+                <li><i>✓</i>Счёт и закрывающие документы для юрлиц</li>
+            </ul>
+            <a class="ym-promo ym-promo--blue" href="/cloud/">
+                <span class="ym-promo__t">1С в облаке</span>
+                <span class="ym-promo__s">Работайте в 1С из браузера — без сервера и установки</span>
+                <span class="ym-promo__go">Подробнее →</span>
+            </a>
+            <?php if (!empty($G['forms']['question'])): ?>
+                <button type="button" class="ym-promo ym-promo--dark animate-load" data-event="jqm" data-param-id="<?= (int)$G['forms']['question'] ?>" data-name="question">
+                    <span class="ym-promo__t">Касса под ключ</span>
+                    <span class="ym-promo__s">Подберём оборудование, зарегистрируем и настроим маркировку и ЕГАИС</span>
+                    <span class="ym-promo__go">Оставить заявку →</span>
+                </button>
+            <?php endif; ?>
         </aside>
     </div>
 

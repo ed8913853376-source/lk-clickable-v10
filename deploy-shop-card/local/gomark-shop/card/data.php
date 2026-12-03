@@ -322,7 +322,7 @@ if ($GM['short'] === '' && $GM['desc'] !== '') {
 
 /* ---------- веб-формы Аспро текущего сайта ---------- */
 if (Loader::includeModule('form')) {
-    foreach (['question', 'callback'] as $k) {
+    foreach (['question', 'callback', 'feedback'] as $k) {
         $fr = CForm::GetBySID('aspro_premier_' . $k . '_' . SITE_ID)->Fetch();
         if ($fr) {
             $GM['forms'][$k] = (int)$fr['ID'];

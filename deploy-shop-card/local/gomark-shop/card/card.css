@@ -352,3 +352,33 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
   .ym-modal{align-items:flex-end;padding:0}.ym-modal__box{border-radius:24px 24px 0 0;max-height:85vh}
   .ym-bar .ym-btn{height:52px}
 }
+
+/* ===== v4: правая колонка как у Маркета, отзывы, исправление кнопки корзины ===== */
+.gmc [hidden],.ym-bar [hidden]{display:none!important}
+.gmc--m .ym-login{display:flex;align-items:center;gap:12px;background:var(--tile);border-radius:20px;padding:12px 12px 12px 16px}
+.gmc--m .ym-login__ava{width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;color:var(--blue)}
+.gmc--m .ym-login__t{flex:1;font-size:14px;line-height:18px;min-width:0}.gmc--m .ym-login__t small{display:block;color:var(--mute);font-size:12px;line-height:16px}
+.gmc--m .ym-login__btn{height:36px;padding:0 14px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;font-size:14px;font-weight:500;flex:none}
+.gmc--m .ym-login__btn:hover{color:var(--blue)}
+.gmc .ym-addr{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 0 0!important;border-top:1px solid rgba(22,22,22,.08);text-align:left;font-size:14px;line-height:18px}
+.gmc .ym-addr i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.gmc .ym-addr small{display:block;color:var(--mute);font-size:12px}
+.gmc .ym-addr::after{content:"›";margin-left:auto;font-size:20px;color:var(--mute)}
+.gmc--m .ym-perks{list-style:none;margin:0;padding:0 16px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:17px;color:var(--mute)}
+.gmc--m .ym-perks li{margin:0;padding:0;display:flex;gap:8px}.gmc--m .ym-perks li::before{display:none!important}
+.gmc--m .ym-perks i{font-style:normal;color:var(--green);font-weight:700}
+.gmc .ym-promo{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;border-radius:20px;padding:18px 18px 16px!important;min-height:132px;position:relative;overflow:hidden}
+.gmc .ym-promo--blue{background:linear-gradient(135deg,#0f62fe,#4589ff);color:#fff}
+.gmc .ym-promo--dark{background:#161616!important;color:#fff!important}
+.gmc .ym-promo__t{font-size:20px;line-height:24px;font-weight:600}
+.gmc .ym-promo__s{font-size:13px;line-height:17px;opacity:.85;max-width:260px}
+.gmc .ym-promo__go{margin-top:auto;font-size:14px;font-weight:500}
+.gmc .ym-promo:hover .ym-promo__go{text-decoration:underline}
+.gmc--m .ym-rate{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 14px}
+.gmc--m .ym-rate b{font-size:32px;line-height:36px;font-weight:600}
+.gmc--m .ym-stars{color:#e0e0e0;letter-spacing:2px;font-size:16px}
+.gmc--m .ym-rate small{width:100%;color:var(--mute);font-size:13px}
+.gmc--m .ym-rate__btns{display:flex;flex-wrap:wrap;gap:8px}.gmc--m .ym-rate__btns .ym-pill{margin-top:0}
+.gmc--m .ym-empty{background:var(--tile);border-radius:20px;padding:20px 24px;font-size:14px;line-height:20px;max-width:720px}
+.gmc--m .ym-empty b{display:block;font-size:16px;margin-bottom:6px}.gmc--m .ym-empty p{margin:0;color:var(--mute)}
+@media (max-width:1023px){.gmc--m .ym-login,.gmc--m .ym-perks,.gmc--m .ym-promo{grid-column:auto}.gmc--m .ym-seller{grid-column:1/-1}}
