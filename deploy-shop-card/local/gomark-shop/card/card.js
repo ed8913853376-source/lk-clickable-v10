@@ -79,7 +79,7 @@
             if (j && j.ok) {
               root.querySelectorAll('[data-gmc-add]').forEach(function (b) { b.classList.add('is-done'); b.textContent = 'В корзине — оформить'; });
               try { if (window.BX) BX.onCustomEvent('OnBasketChange'); } catch (er) {}
-              try { if (typeof window.reloadBasketCounters === 'function') window.reloadBasketCounters(); } catch (er) {}
+              try { if (typeof window.basketTop === 'function') window.basketTop('reload'); } catch (er) {}
             } else {
               add.textContent = txt; alertBox((j && j.error) || 'Не удалось добавить в корзину');
             }

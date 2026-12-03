@@ -1,23 +1,30 @@
 <?php
 /* GOMARK SHOP: добавление товара в корзину из карточки gm_card_* */
-define('STOP_STATISTICS', true);
-define('NO_AGENT_CHECK', true);
-define('NOT_CHECK_PERMISSIONS', true);
+include_once __DIR__ . '/const.php';
 require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.php';
+
+use Bitrix\Main\Loader;
 
 header('Content-Type: application/json; charset=utf-8');
 $id = (int)($_POST['id'] ?? 0);
 $q = max(1, (int)($_POST['q'] ?? 1));
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !check_bitrix_sessid() || $id <= 0) {
-    echo json_encode(['ok' => false, 'error' => 'Обновите страницу и попробуйте ещё раз']);
+    echo json_encode(['ok' => false, 'error' => 'Обновите страницу и попробуйте ещё раз'], JSON_UNESCAPED_UNICODE);
     die();
 }
-\Bitrix\Main\Loader::includeModule('catalog');
-\Bitrix\Main\Loader::includeModule('sale');
-$r = \Bitrix\Catalog\Product\Basket::addProduct(['PRODUCT_ID' => $id, 'QUANTITY' => $q], ['USE_MERGE' => 'Y']);
+Loader::includeModule('catalog');
+Loader::includeModule('sale');
+
+$siteId = SITE_ID;
+$basket = \Bitrix\Sale\Basket::loadItemsForFUser(\Bitrix\Sale\Fuser::getId(), $siteId);
+$r = \Bitrix\Catalog\Product\Basket::addProductToBasket($basket, ['PRODUCT_ID' => $id, 'QUANTITY' => $q], ['SITE_ID' => $siteId]);
 if ($r->isSuccess()) {
-    echo json_encode(['ok' => true]);
-} else {
-    echo json_encode(['ok' => false, 'error' => implode('; ', $r->getErrorMessages())], JSON_UNESCAPED_UNICODE);
+    $s = $basket->save();
+    if ($s->isSuccess()) {
+        echo json_encode(['ok' => true, 'site' => $siteId, 'count' => count($basket->getQuantityList())]);
+        die();
+    }
+    $r = $s;
 }
+echo json_encode(['ok' => false, 'site' => $siteId, 'error' => implode('; ', $r->getErrorMessages())], JSON_UNESCAPED_UNICODE);
 die();
