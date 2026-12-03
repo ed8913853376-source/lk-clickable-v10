@@ -116,5 +116,39 @@
 .gmx .gmx-btn,.gmx .gm-about-button{min-width:0;width:100%}
 .gmx .gmx-cloud .g4-calc{padding:16px}
 }
+/* v41.1: баннеры и шрифты подстраиваются под ширину экрана (как у Apple); ряд 50/25/25 */
+.gmx .gmx-h1,.gmx .gmx-h2{font-size:clamp(32px,4.2vw,64px);line-height:1.17}
+.gmx .gmx-h3{font-size:clamp(28px,3.4vw,52px);line-height:1.15}
+.gmx .gmx-h4{font-size:clamp(22px,2.1vw,32px);line-height:1.25}
+.gmx .gmx-lead,.gmx .gmx-body-l{font-size:clamp(17px,1.45vw,22px);line-height:1.4}
+.gmx .gmx-lead-l{font-size:clamp(19px,1.7vw,26px);line-height:1.35}
+.gmx .gmx-hero{min-height:0;height:clamp(620px,46vw,860px)}
+.gmx .gmx-hero>*{min-height:0}
+.gmx .gmx-hero-img{min-height:0;height:100%}
+.gmx .gmx-hero-text{padding-top:clamp(48px,6.5vw,128px)}
+.gmx .gmx-bigtile{min-height:0;height:clamp(560px,48vw,880px);padding-top:clamp(40px,3.6vw,64px)}
+.gmx .gmx-bigtile img{flex:1 1 0;min-height:0;height:auto;max-width:none;width:100%;object-fit:contain;object-position:center bottom;margin-top:0}
+.gmx .gmx-three{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.gmx .gmx-card{min-height:0;height:clamp(520px,42vw,780px);padding:clamp(24px,2.2vw,40px)}
+.gmx .gmx-card img{flex:1 1 0;min-height:0;height:auto;object-fit:cover;margin-top:16px}
+.gmx .gmx-card:first-child .gmx-h4{font-size:clamp(28px,3.4vw,52px);line-height:1.15}
+.gmx .gmx-card:first-child .gmx-body{font-size:clamp(17px,1.45vw,22px);line-height:1.4}
+.gmx .gmx-card .gmx-link{margin-top:0;padding-top:24px}
+.gmx .gmx-service img{min-height:clamp(420px,40vw,760px)}
+.gmx .gmx-product img{max-width:min(1400px,92vw)}
+@media (max-width:1068px){
+.gmx .gmx-hero{min-height:0;height:auto}.gmx .gmx-hero-img{height:clamp(300px,50vw,520px)}
+.gmx .gmx-bigtile{height:clamp(520px,70vw,720px)}
+.gmx .gmx-three{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gmx .gmx-card:first-child{grid-column:1/-1}
+.gmx .gmx-card{height:clamp(440px,60vw,620px)}
+}
+@media (max-width:734px){
+.gmx .gmx-big,.gmx .gmx-three{grid-template-columns:1fr}
+.gmx .gmx-bigtile{height:clamp(480px,135vw,640px);padding:32px 16px 0}
+.gmx .gmx-card{height:clamp(420px,120vw,560px)}
+}
+.gmx .gm-hero-login .gm-hero-login-fields,.gmx .gm-hero-login .gm-hero-login-field{display:block!important;width:100%!important;max-width:none!important;flex:none!important}
+.gmx .gm-hero-login input[type=text]{width:100%!important;max-width:none!important}
 /* шрифт верхнего меню — как на макете (только на странице с этой главной) */
 body:has(.gmx) .header__top-part :is(a,span,div,button){font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif}
