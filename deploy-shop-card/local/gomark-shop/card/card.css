@@ -199,7 +199,7 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
   .gmc--m .ym-dots{display:flex}
   .gmc--m .ym-info{padding:16px 0 0}
   .gmc--m .ym-h1{font-size:18px;line-height:23px}
-  .gmc--m .ym-aside{display:flex;margin-top:0}
+  .gmc--m .ym-aside{display:flex;margin-top:0;align-items:stretch}
   .gmc--m .ym-btns{display:none}
   .gmc--m .ym-rail{grid-auto-columns:42%}
   .gmc--m .ym-sec{margin-top:32px}
