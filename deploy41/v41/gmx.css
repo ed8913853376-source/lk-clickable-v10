@@ -226,5 +226,12 @@
 @media (max-width:1068px){.gmx .gmx-wide{grid-template-columns:1fr;height:auto}.gmx .gmx-wide img{height:clamp(260px,50vw,440px)}}
 @media (max-width:734px){.gmx .gmx-wide-text{padding:32px 16px}.gmx .gmx-base{flex-wrap:wrap}}
 .gmx .gmx-cloud .g4-chip[aria-pressed="true"]{background:#edf5ff!important;color:var(--b)!important;border-color:var(--b)!important}
+/* v41.9: баннер «1С» под первым экраном (зеркально к «Кассе под ключ») */
+.gmx .gmx-onec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff;height:clamp(520px,40vw,760px)}
+.gmx .gmx-onec img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center}
+.gmx .gmx-onec-text{padding:clamp(40px,4.4vw,80px) 32px;display:flex;flex-direction:column;gap:16px;justify-content:center;align-items:flex-start}
+.gmx .gmx-onec-text .gmx-lead{max-width:560px}.gmx .gmx-onec-text .gmx-actions{margin-top:16px}
+@media (max-width:1068px){.gmx .gmx-onec{grid-template-columns:1fr;height:auto}.gmx .gmx-onec img{height:clamp(280px,50vw,480px)}}
+@media (max-width:734px){.gmx .gmx-onec-text{padding:32px 16px}}
 /* шрифт верхнего меню — как на макете (только на странице с этой главной) */
 body:has(.gmx) .header__top-part :is(a,span,div,button){font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif}
