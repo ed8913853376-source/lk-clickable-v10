@@ -183,5 +183,30 @@
 .gmx .gmx-cloud .g4-sum{background:#fff!important;border:0!important;padding:24px!important;position:sticky;top:56px}
 @media (max-width:1068px){.gmx .gmx-cloud .g4-calc{grid-template-columns:1fr!important}.gmx .gmx-cloud .g4-sum{position:static}}
 @media (max-width:734px){.gmx .gmx-cloud .g4-order{padding:24px 16px!important}}
+/* v41.6: облачная 1С подстраивается и под высоту окна: на компьютере блок = экран под шапкой */
+@media (min-width:1069px){
+.gmx .gmx-cloud .g4-order{min-height:min(calc(100svh - 38px),880px);justify-content:center}
+.gmx .gmx-cloud .g4-sum{top:46px}
+}
+@media (min-width:1069px) and (max-height:860px){
+.gmx .gmx-cloud .g4-order{padding:20px 32px!important;gap:14px!important}
+.gmx .gmx-cloud .g4-order h2{font-size:clamp(28px,2.6vw,38px)!important}
+.gmx .gmx-cloud .g4-lead{font-size:15px!important;line-height:1.4!important}
+.gmx .gmx-cloud .g4-calc h3{margin:12px 0 6px!important}
+.gmx .gmx-cloud .g4-chip,.gmx .gmx-cloud .g4-select{height:38px!important;min-height:38px!important}
+.gmx .gmx-cloud .g4-hint{display:none!important}
+.gmx .gmx-cloud .g4-opt{padding:6px 0!important}
+.gmx .gmx-cloud .g4-opt-box{padding:8px 14px!important;margin-top:10px!important}
+.gmx .gmx-cloud .g4-step button{width:34px!important;height:34px!important}
+.gmx .gmx-cloud .g4-mode{padding:6px 14px!important}
+.gmx .gmx-cloud .g4-sum{padding:18px!important}
+}
+@media (min-width:1069px) and (max-height:720px){
+.gmx .gmx-cloud .g4-order{padding:14px 32px!important;gap:10px!important}
+.gmx .gmx-cloud .g4-order h2{font-size:28px!important}
+.gmx .gmx-cloud .g4-eyebrow{display:none!important}
+.gmx .gmx-cloud .g4-mode small{display:none!important}
+.gmx .gmx-cloud .g4-opt small,.gmx .gmx-cloud .g4-opt span>span{font-size:12px!important}
+}
 /* шрифт верхнего меню — как на макете (только на странице с этой главной) */
 body:has(.gmx) .header__top-part :is(a,span,div,button){font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif}
