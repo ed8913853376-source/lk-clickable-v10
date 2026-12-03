@@ -80,6 +80,10 @@
               root.querySelectorAll('[data-gmc-add]').forEach(function (b) { b.classList.add('is-done'); b.textContent = 'В корзине — оформить'; });
               try { if (window.BX) BX.onCustomEvent('OnBasketChange'); } catch (er) {}
               try { if (typeof window.basketTop === 'function') window.basketTop('reload'); } catch (er) {}
+              if (j.count) document.querySelectorAll('.js-basket-block').forEach(function (bb) {
+                bb.classList.remove('header-cart__inner--empty'); bb.classList.add('icon-block-with-counter--count');
+                var c = bb.querySelector('.header-cart__count'); if (!c) { c = document.createElement('span'); c.className = 'header-cart__count bg-more-theme count'; bb.appendChild(c); }
+                c.textContent = j.count; });
             } else {
               add.textContent = txt; alertBox((j && j.error) || 'Не удалось добавить в корзину');
             }
