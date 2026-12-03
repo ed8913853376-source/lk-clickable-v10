@@ -44,7 +44,7 @@
           ch.classList.toggle('is-na', !exists);
         });
       });
-      if (cur.img && main) main.src = cur.img;
+      if (cur.img && main) { main.src = cur.img; var sl = root.querySelector('[data-ym-slides]'); if (sl) sl.scrollTo({ left: 0 }); }
     }
 
     root.addEventListener('click', function (e) {
@@ -103,10 +103,10 @@
       // перенесли в body — обработчики кнопок полосы повесим отдельно
       sticky.addEventListener('click', function (e) {
         var b = e.target.closest('[data-gmc-add]');
-        if (b) { e.preventDefault(); var t = root.querySelector('.gmc-buy [data-gmc-add]'); if (t) t.click(); }
+        if (b) { e.preventDefault(); var t = root.querySelector('[data-gmc-buy] [data-gmc-add]'); if (t) t.click(); }
       });
       var tick = function () {
-        var r = buy.getBoundingClientRect();
+        var r = (root.querySelector('.ym-top') || buy).getBoundingClientRect();
         var hdr = document.querySelector('#headerfixed.fixed, #headerfixed.show, .header-fixed.show');
         var off = 0; if (hdr) { var hr = hdr.getBoundingClientRect(); if (hr.bottom > 0 && hr.top >= -2) off = hr.bottom; }
         sticky.style.top = off + 'px';
@@ -120,6 +120,48 @@
     paint();
   }
 
-  function boot() { document.querySelectorAll('[data-gmc]').forEach(init); }
+
+  /* шаблон 1 (как Яндекс Маркет): галерея, лента, вкладки, «Всё описание» */
+  function initYm(root) {
+    if (!root.classList.contains('gmc--m') || root.__ym) return; root.__ym = 1;
+    var slides = root.querySelector('[data-ym-slides]');
+    var thumbs = root.querySelectorAll('[data-ym-go]');
+    var dots = root.querySelectorAll('[data-ym-dots] i');
+    function mark(i) {
+      thumbs.forEach(function (t, k) { t.classList.toggle('is-on', k === i); });
+      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+    }
+    if (slides) {
+      thumbs.forEach(function (t) {
+        var go = function () { var i = +t.getAttribute('data-ym-go'); slides.scrollTo({ left: slides.clientWidth * i, behavior: 'smooth' }); mark(i); };
+        t.addEventListener('click', go); t.addEventListener('mouseenter', go);
+      });
+      var to; slides.addEventListener('scroll', function () { clearTimeout(to); to = setTimeout(function () { mark(Math.round(slides.scrollLeft / Math.max(1, slides.clientWidth))); }, 60); }, { passive: true });
+    }
+    var rail = root.querySelector('[data-ym-rail]'), next = root.querySelector('[data-ym-rail-next]');
+    if (rail && next) {
+      var upd = function () { next.style.display = (rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 4) ? '' : 'none'; };
+      next.addEventListener('click', function () { rail.scrollBy({ left: rail.clientWidth * 0.8, behavior: 'smooth' }); });
+      rail.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
+    }
+    function tab(name) {
+      root.querySelectorAll('[data-ym-tab]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-ym-tab') === name); });
+      root.querySelectorAll('[data-ym-pane]').forEach(function (p) { p.classList.toggle('is-on', p.getAttribute('data-ym-pane') === name); });
+    }
+    root.querySelectorAll('[data-ym-tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-ym-tab')); }); });
+    root.querySelectorAll('[data-ym-tab-go]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        tab(b.getAttribute('data-ym-tab-go'));
+        var sec = root.querySelector('#gmc-specs'); if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+      });
+    });
+    var clamp = root.querySelector('[data-ym-clamp]'), more = root.querySelector('[data-ym-more]');
+    if (clamp && more) {
+      if (clamp.scrollHeight <= clamp.clientHeight + 4) { clamp.classList.add('is-open'); more.style.display = 'none'; }
+      more.addEventListener('click', function () { var o = clamp.classList.toggle('is-open'); more.textContent = o ? 'Свернуть' : 'Всё описание'; });
+    }
+  }
+
+  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
