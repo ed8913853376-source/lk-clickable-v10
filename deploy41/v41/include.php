@@ -15,6 +15,7 @@ $gmAsset = \Bitrix\Main\Page\Asset::getInstance();
 $gmAsset->addString('<link rel="stylesheet" href="' . $gmHomeVer($gmHomeBase . '/css/home.bundle.css') . '">');
 $gmAsset->addString('<link rel="stylesheet" href="' . $gmHomeVer($gmHomeBase . '/v41/gmx.css') . '">');
 readfile(__DIR__ . '/fragment.html');
-foreach (['feedback-config.js', 'feedback.js', 'cloud-calc.js'] as $gmHomeJs) {
+foreach (['feedback-config.js', 'feedback.js'] as $gmHomeJs) {
     echo '<script src="' . $gmHomeVer($gmHomeBase . '/js/' . $gmHomeJs) . '" defer></script>' . "\n";
 }
+echo '<script src="' . $gmHomeVer($gmHomeBase . '/v41/cloud-calc-v41.js') . '" defer></script>' . "\n";

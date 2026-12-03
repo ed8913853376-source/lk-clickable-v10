@@ -208,5 +208,23 @@
 .gmx .gmx-cloud .g4-mode small{display:none!important}
 .gmx .gmx-cloud .g4-opt small,.gmx .gmx-cloud .g4-opt span>span{font-size:12px!important}
 }
+/* v41.7: строки баз как в кабинете; баннер «Маркетплейсы» между рядами */
+.gmx .gmx-bases{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.gmx .gmx-base{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-radius:8px;padding:8px 8px 8px 14px}
+.gmx .gmx-base b{display:block;font-weight:600;font-size:15px;line-height:20px}
+.gmx .gmx-base small{display:block;font-size:13px;line-height:18px;color:var(--t2)}
+.gmx .gmx-base-r{display:flex;align-items:center;gap:8px;flex:none}
+.gmx .gmx-base-x{width:34px;height:34px;border:0;border-radius:8px;background:var(--l);color:var(--t2);font-size:14px;cursor:pointer}
+.gmx .gmx-base-x:hover{background:#e0e0e0;color:var(--t)}
+.gmx .gmx-cloud .g4-hint{display:block!important;margin:4px 0 0!important}
+.gmx .gmx-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--b);color:#fff;height:clamp(480px,36vw,680px);overflow:hidden}
+.gmx .gmx-wide-text{padding:clamp(32px,3.6vw,64px) 32px;display:flex;flex-direction:column;justify-content:center;gap:12px;align-items:flex-start}
+.gmx .gmx-wide .gmx-eyebrow{color:#d0e2ff}.gmx .gmx-wide .gmx-body-l{max-width:560px}
+.gmx .gmx-wide .gmx-links{display:flex;flex-wrap:wrap;gap:32px;margin-top:16px}
+.gmx .gmx-wide .gmx-link{color:#fff}.gmx .gmx-wide .gmx-link:hover{color:#d0e2ff}
+.gmx .gmx-wide img{width:100%;height:100%;object-fit:cover}
+@media (max-width:1068px){.gmx .gmx-wide{grid-template-columns:1fr;height:auto}.gmx .gmx-wide img{height:clamp(260px,50vw,440px)}}
+@media (max-width:734px){.gmx .gmx-wide-text{padding:32px 16px}.gmx .gmx-base{flex-wrap:wrap}}
+.gmx .gmx-cloud .g4-chip[aria-pressed="true"]{background:#edf5ff!important;color:var(--b)!important;border-color:var(--b)!important}
 /* шрифт верхнего меню — как на макете (только на странице с этой главной) */
 body:has(.gmx) .header__top-part :is(a,span,div,button){font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif}
