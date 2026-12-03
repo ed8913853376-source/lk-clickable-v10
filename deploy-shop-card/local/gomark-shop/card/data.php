@@ -1,0 +1,294 @@
+<?php
+/* GOMARK SHOP: данные для шаблонов карточки gm_card_1 / gm_card_2 (подключается из result_modifier.php) */
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+    die();
+}
+
+use Bitrix\Main\Loader;
+
+Loader::includeModule('iblock');
+Loader::includeModule('catalog');
+
+global $USER;
+
+$ID = (int)$arResult['ID'];
+$IB = (int)$arResult['IBLOCK_ID'];
+
+$gmImg = static function ($f, $w = 1000, $h = 1000) {
+    $f = is_array($f) ? (int)($f['ID'] ?? 0) : (int)$f;
+    if (!$f) {
+        return '';
+    }
+    $r = CFile::ResizeImageGet($f, ['width' => $w, 'height' => $h], BX_RESIZE_IMAGE_PROPORTIONAL, true);
+    return $r['src'] ?? (string)CFile::GetPath($f);
+};
+
+$GM = [
+    'name' => (string)$arResult['NAME'],
+    'article' => '',
+    'brand' => '',
+    'warranty' => '',
+    'photos' => [],
+    'props' => [],
+    'files' => [],
+    'offers' => [],
+    'tree' => [],
+    'rail' => [],
+    'desc' => '',
+    'short' => '',
+    'section' => null,
+    'tags' => [],
+    'forms' => [],
+];
+
+/* ---------- фото ---------- */
+$photoIds = [];
+foreach (['DETAIL_PICTURE', 'PREVIEW_PICTURE'] as $k) {
+    $v = $arResult[$k] ?? null;
+    $v = is_array($v) ? (int)($v['ID'] ?? 0) : (int)$v;
+    if ($v) {
+        $photoIds[] = $v;
+    }
+}
+
+/* ---------- свойства товара ---------- */
+$skip = [
+    'MINIMUM_PRICE', 'MAXIMUM_PRICE', 'STORES_FILTER', 'FILES', 'KOD_POSTAVSHCHIKA', 'BLOG_POST_ID',
+    'CML2_TRAITS', 'CML2_TAXES', 'CML2_BASE_UNIT', 'SSYLKA_NA_SAYT', 'NAIMENOVANIE_PROIZVODITELYA',
+    'MORE_PHOTO', 'POPUP_VIDEO', 'CML2_ATTRIBUTES', 'HIT', 'IN_STOCK', 'LINK_REGION', 'VIDEO', 'VIDEO_YOUTUBE',
+];
+$articleCodes = ['CML2_ARTICLE1', 'CML2_ARTICLE', 'ARTICLE', 'ARTIKUL'];
+$brandCodes = ['CML2_MANUFACTURER', 'BREND', 'BRAND_NAME'];
+$props = [];
+$pr = CIBlockElement::GetProperty($IB, $ID, ['sort' => 'asc'], []);
+while ($p = $pr->Fetch()) {
+    $code = (string)$p['CODE'];
+    $val = $p['VALUE_ENUM'] ?: $p['VALUE'];
+    if ($val === '' || $val === null || $val === false || is_array($val)) {
+        continue;
+    }
+    if ($p['PROPERTY_TYPE'] === 'F') {
+        if ($code === 'FILES') {
+            $fa = CFile::GetFileArray((int)$val);
+            if ($fa) {
+                $GM['files'][] = ['name' => $fa['ORIGINAL_NAME'] ?: $fa['FILE_NAME'], 'src' => $fa['SRC'], 'size' => (int)$fa['FILE_SIZE']];
+            }
+        } elseif (stripos($code, 'PHOTO') !== false) {
+            $photoIds[] = (int)$val;
+        }
+        continue;
+    }
+    if (in_array($code, $articleCodes, true)) {
+        if ($GM['article'] === '') {
+            $GM['article'] = (string)$val;
+        }
+        continue;
+    }
+    if (in_array($code, $brandCodes, true) && $GM['brand'] === '' && !is_numeric($val)) {
+        $GM['brand'] = (string)$val;
+    }
+    if (strpos($code, 'GARANT') === 0 && $GM['warranty'] === '') {
+        $GM['warranty'] = (string)$val;
+    }
+    if (in_array($code, $skip, true) || strpos($code, 'BNR_') === 0 || strpos($code, 'ISKLYUCH') === 0) {
+        continue;
+    }
+    if (in_array($p['PROPERTY_TYPE'], ['E', 'G'], true) || ($p['USER_TYPE'] && $p['USER_TYPE'] !== 'HTML')) {
+        continue;
+    }
+    $v = trim(strip_tags((string)$val));
+    if ($v === '') {
+        continue;
+    }
+    if (isset($props[$code])) {
+        $props[$code]['v'] .= ', ' . $v;
+    } else {
+        $props[$code] = ['n' => trim((string)$p['NAME']), 'v' => $v];
+    }
+}
+$GM['props'] = array_values($props);
+
+/* ---------- торговые предложения ---------- */
+$groups = is_object($USER) ? $USER->GetUserGroupArray() : [2];
+$priceOf = static function ($pid) use ($groups) {
+    $res = CCatalogProduct::GetOptimalPrice($pid, 1, $groups, 'N', [], SITE_ID);
+    $rp = $res['RESULT_PRICE'] ?? [];
+    $cp = CCatalogProduct::GetByID($pid);
+    return [
+        'price' => (float)($rp['DISCOUNT_PRICE'] ?? 0),
+        'base' => (float)($rp['BASE_PRICE'] ?? 0),
+        'qty' => (float)($cp['QUANTITY'] ?? 0),
+        'avail' => (($cp['AVAILABLE'] ?? 'N') === 'Y'),
+    ];
+};
+
+$offers = [];
+$treeNames = [];
+$sku = CCatalogSku::GetInfoByProductIBlock($IB);
+if ($sku) {
+    $res = CIBlockElement::GetList(
+        ['SORT' => 'ASC', 'ID' => 'ASC'],
+        ['IBLOCK_ID' => $sku['IBLOCK_ID'], 'ACTIVE' => 'Y', 'PROPERTY_' . $sku['SKU_PROPERTY_ID'] => $ID],
+        false,
+        false,
+        ['ID', 'IBLOCK_ID', 'NAME', 'DETAIL_PICTURE', 'PREVIEW_PICTURE']
+    );
+    while ($ob = $res->GetNextElement()) {
+        $f = $ob->GetFields();
+        $o = ['id' => (int)$f['ID'], 'pv' => [], 'img' => ''];
+        foreach ($ob->GetProperties() as $c => $p) {
+            if ($p['PROPERTY_TYPE'] === 'L' && $p['MULTIPLE'] === 'N' && $p['VALUE'] !== '' && $p['VALUE'] !== null && $p['VALUE'] !== false) {
+                $o['pv'][$c] = (string)$p['VALUE'];
+                $treeNames[$c] = (string)$p['NAME'];
+            }
+            if ($c === 'MORE_PHOTO' && !empty($p['VALUE'])) {
+                $v = is_array($p['VALUE']) ? reset($p['VALUE']) : $p['VALUE'];
+                $o['img'] = $gmImg($v);
+            }
+        }
+        if ($o['img'] === '' && ($f['DETAIL_PICTURE'] || $f['PREVIEW_PICTURE'])) {
+            $o['img'] = $gmImg($f['DETAIL_PICTURE'] ?: $f['PREVIEW_PICTURE']);
+        }
+        $offers[] = $o + $priceOf((int)$f['ID']);
+    }
+}
+if (!$offers) {
+    $offers[] = ['id' => $ID, 'pv' => [], 'img' => ''] + $priceOf($ID);
+}
+
+/* дерево выбора: свойства, которые отличаются у предложений */
+$tree = [];
+if (count($offers) > 1) {
+    $vals = [];
+    foreach ($offers as $o) {
+        foreach ($o['pv'] as $c => $v) {
+            $vals[$c][$v] = true;
+        }
+    }
+    foreach ($vals as $c => $vs) {
+        $with = 0;
+        foreach ($offers as $o) {
+            if (isset($o['pv'][$c])) {
+                $with++;
+            }
+        }
+        if (count($vs) > 1 || $with < count($offers)) {
+            $list = array_keys($vs);
+            if ($with < count($offers)) {
+                array_unshift($list, 'Без');
+            }
+            $tree[$c] = ['name' => $treeNames[$c] ?? $c, 'values' => array_values(array_unique($list))];
+        }
+    }
+    foreach ($offers as &$o) {
+        foreach ($tree as $c => $t) {
+            if (!isset($o['pv'][$c])) {
+                $o['pv'][$c] = 'Без';
+            }
+        }
+        $o['pv'] = array_intersect_key($o['pv'], $tree);
+    }
+    unset($o);
+} else {
+    foreach ($offers as &$o) {
+        $o['pv'] = [];
+    }
+    unset($o);
+}
+$GM['tree'] = $tree;
+$GM['offers'] = $offers;
+
+/* предложение по умолчанию: из OID, иначе первое в наличии с ценой, иначе первое с ценой */
+$def = 0;
+$oid = (int)($arParams['OID'] ?? 0);
+foreach ($offers as $i => $o) {
+    if ($oid && $o['id'] === $oid) {
+        $def = $i;
+        break;
+    }
+}
+if (!$oid) {
+    $found = false;
+    foreach ($offers as $i => $o) {
+        if ($o['price'] > 0 && $o['avail']) {
+            $def = $i;
+            $found = true;
+            break;
+        }
+    }
+    if (!$found) {
+        foreach ($offers as $i => $o) {
+            if ($o['price'] > 0) {
+                $def = $i;
+                break;
+            }
+        }
+    }
+}
+$GM['def'] = $def;
+
+/* фото: товар + фото предложений */
+foreach ($offers as $o) {
+    if ($o['img'] !== '') {
+        $GM['offerPhotos'][] = $o['img'];
+    }
+}
+foreach (array_unique(array_filter($photoIds)) as $fid) {
+    $big = $gmImg($fid, 1000, 1000);
+    if ($big !== '') {
+        $GM['photos'][] = ['big' => $big, 'thumb' => $gmImg($fid, 160, 160)];
+    }
+}
+
+/* ---------- раздел, теги, похожие ---------- */
+$secId = (int)$arResult['IBLOCK_SECTION_ID'];
+if ($secId) {
+    $s = CIBlockSection::GetList([], ['ID' => $secId, 'IBLOCK_ID' => $IB], false, ['ID', 'NAME', 'SECTION_PAGE_URL', 'IBLOCK_SECTION_ID'])->GetNext();
+    if ($s) {
+        $GM['section'] = ['name' => $s['NAME'], 'url' => $s['SECTION_PAGE_URL']];
+        $parent = (int)$s['IBLOCK_SECTION_ID'];
+        $tr = CIBlockSection::GetList(['SORT' => 'ASC', 'NAME' => 'ASC'], ['IBLOCK_ID' => $IB, 'ACTIVE' => 'Y', 'GLOBAL_ACTIVE' => 'Y', 'SECTION_ID' => $parent ?: false, 'CNT_ACTIVE' => 'Y'], true, ['ID', 'NAME', 'SECTION_PAGE_URL']);
+        while ($t = $tr->GetNext()) {
+            if ((int)$t['ID'] !== $secId && (int)$t['ELEMENT_CNT'] > 0) {
+                $GM['tags'][] = ['name' => $t['NAME'], 'url' => $t['SECTION_PAGE_URL']];
+            }
+        }
+    }
+    $r = CIBlockElement::GetList(
+        ['SORT' => 'ASC', 'ID' => 'DESC'],
+        ['IBLOCK_ID' => $IB, 'ACTIVE' => 'Y', 'SECTION_ID' => $secId, '!ID' => $ID],
+        false,
+        ['nTopCount' => 10],
+        ['ID', 'IBLOCK_ID', 'NAME', 'DETAIL_PAGE_URL', 'PREVIEW_PICTURE', 'DETAIL_PICTURE', 'PROPERTY_MINIMUM_PRICE']
+    );
+    while ($e = $r->GetNext()) {
+        $GM['rail'][] = [
+            'name' => $e['NAME'],
+            'url' => $e['DETAIL_PAGE_URL'],
+            'img' => $gmImg($e['PREVIEW_PICTURE'] ?: $e['DETAIL_PICTURE'], 400, 400),
+            'price' => (float)$e['PROPERTY_MINIMUM_PRICE_VALUE'],
+        ];
+    }
+}
+
+/* ---------- тексты ---------- */
+$GM['desc'] = (string)($arResult['~DETAIL_TEXT'] ?? '');
+$GM['short'] = trim(strip_tags((string)($arResult['~PREVIEW_TEXT'] ?? '')));
+if ($GM['desc'] === '' && $GM['short'] !== '') {
+    $GM['desc'] = htmlspecialcharsbx($GM['short']);
+}
+if ($GM['short'] === '' && $GM['desc'] !== '') {
+    $GM['short'] = TruncateText(trim(strip_tags($GM['desc'])), 180);
+}
+
+/* ---------- веб-формы Аспро текущего сайта ---------- */
+if (Loader::includeModule('form')) {
+    foreach (['question', 'callback'] as $k) {
+        $fr = CForm::GetBySID('aspro_premier_' . $k . '_' . SITE_ID)->Fetch();
+        if ($fr) {
+            $GM['forms'][$k] = (int)$fr['ID'];
+        }
+    }
+}
+
+$arResult['GM'] = $GM;

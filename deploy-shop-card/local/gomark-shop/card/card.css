@@ -1,0 +1,144 @@
+/* GOMARK SHOP: карточка товара gm_card_1 (Маркет) / gm_card_2 (usmall) */
+.gmc{--ink:#161616;--mute:#6f6f6f;--bg2:#f4f4f4;--blue:#0f62fe;--blueH:#0050e6;--red:#da1e28;--green:#198038;
+  font-family:"G4 Plex","IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.45;width:100%}
+.gmc *{box-sizing:border-box}
+.gmc button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;padding:0;margin:0}
+.gmc a{color:inherit;text-decoration:none}
+.gmc img{max-width:100%;display:block}
+.gmc h1.gmc-h1,.gmc h2.gmc-h2,.gmc h4{font-family:inherit;color:var(--ink);margin:0;padding:0}
+.gmc .gmc-h2{font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:0 0 20px}
+.gmc .gmc-h2--mt{margin-top:40px}
+.gmc-sec{margin-top:56px}
+
+/* фото */
+.gmc-photo{position:relative;background:var(--bg2);border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gmc-main{width:82%;height:82%;object-fit:contain;mix-blend-mode:multiply}
+.gmc-nophoto{color:var(--mute);font-size:14px}
+.gmc-thumbs{display:flex;flex-direction:column;gap:10px}
+.gmc-thumb{width:64px;height:64px;border-radius:12px;background:var(--bg2)!important;border:2px solid transparent!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gmc-thumb img{width:80%;height:80%;object-fit:contain;mix-blend-mode:multiply}
+.gmc-thumb.is-on{border-color:var(--blue)!important}
+.gmc-badges{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:1}
+.gmc-bdg{font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;background:#fff}
+
+/* выбор предложения */
+.gmc-tree{display:flex;flex-direction:column;gap:18px;margin-top:22px}
+.gmc-lbl{font-size:14px;color:var(--mute);margin-bottom:10px}.gmc-lbl span{color:var(--ink)}
+.gmc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.gmc .gmc-chip{min-width:64px;height:44px;padding:0 14px;border-radius:12px;background:var(--bg2);font-size:14px;transition:background .15s}
+.gmc .gmc-chip:hover{background:#e8e8e8}
+.gmc .gmc-chip.is-on{background:var(--ink);color:#fff}
+.gmc .gmc-chip.is-na{opacity:.4}
+
+/* цена, кнопки */
+.gmc-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px}
+.gmc-price b{font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.gmc-price s{color:var(--mute);font-size:15px}
+.gmc-price em{font-style:normal;color:#fff;background:var(--red);font-size:13px;border-radius:999px;padding:2px 8px}
+.gmc-price [hidden]{display:none}
+.gmc .gmc-btn{height:56px;border-radius:12px;padding:0 16px;font-weight:500;font-size:15px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:background .15s}
+.gmc .gmc-btn--pri{background:var(--blue);color:#fff}.gmc .gmc-btn--pri:hover{background:var(--blueH)}
+.gmc .gmc-btn--pri.is-done{background:var(--green)}
+.gmc .gmc-btn--sec{background:#e8e8e8}.gmc .gmc-btn--sec:hover{background:#dcdcdc}
+.gmc .gmc-btn--sm{height:46px}
+.gmc .gmc-link{color:var(--blue);font-weight:500;text-align:left}
+.gmc-stock{font-size:14px;color:var(--mute)}.gmc-stock.is-in{color:var(--green)}
+.gmc-spec{width:100%;border-collapse:collapse;font-size:15px}
+.gmc-spec td{padding:11px 12px 11px 0;border-bottom:1px solid #eee;vertical-align:top;border-top:0;border-left:0;border-right:0;background:none}
+.gmc-spec td:first-child{color:var(--mute);width:45%}
+.gmc-desc{color:#393939;max-width:760px}.gmc-desc p{margin:0 0 12px}
+.gmc-files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gmc-files li{margin:0;padding:0}.gmc-files li::before{display:none!important}
+.gmc-files a{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--bg2)}
+.gmc-files i{font-style:normal;font-size:11px;font-weight:600;background:#fff;border-radius:8px;padding:6px 7px}
+.gmc-files small{display:block;color:var(--mute);font-size:12px}
+
+/* лента товаров */
+.gmc-rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 64px)/5);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gmc-mini{scroll-snap-align:start;display:block}
+.gmc-mini__ph{aspect-ratio:1;background:var(--bg2);border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;overflow:hidden}
+.gmc-mini__ph img{width:76%;height:76%;object-fit:contain;mix-blend-mode:multiply}
+.gmc-mini b{display:block;font-size:17px;font-weight:600}
+.gmc-mini span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+
+/* липкая полоса */
+.gmc-sticky{position:fixed;left:0;right:0;top:0;z-index:2990;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.08);transform:translateY(-110%);transition:transform .25s;pointer-events:none}
+.gmc-sticky.is-on{transform:none;pointer-events:auto}
+.gmc-sticky__in{max-width:1370px;margin:0 auto;padding:0 32px;height:72px;display:flex;align-items:center;gap:14px}
+.gmc-sticky__ph{width:48px;height:48px;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;flex:none}
+.gmc-sticky__ph img{width:80%;height:80%;object-fit:contain;mix-blend-mode:multiply}
+.gmc-sticky__t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.gmc-sticky__p{font-size:22px;font-weight:600;white-space:nowrap}
+
+/* ===== Шаблон 1: Маркет ===== */
+.gmc--m .gmc-top{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) 360px;gap:24px;align-items:start}
+.gmc--m .gmc-top>.gmc-photo:nth-child(1){grid-column:1/3}
+.gmc--m .gmc-photo{aspect-ratio:1}
+.gmc--m .gmc-h1{font-size:24px;font-weight:500;line-height:1.3;letter-spacing:-.01em}
+.gmc--m .gmc-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:10px 0 20px}
+.gmc--m .gmc-keys{font-size:14px}
+.gmc--m .gmc-keys div{display:flex;gap:10px;padding:5px 0}
+.gmc--m .gmc-keys span:first-child{color:var(--mute);flex:0 0 48%}
+.gmc--m .gmc-more{display:inline-block;margin-top:8px;color:var(--blue);font-weight:500;font-size:14px}
+.gmc--m .gmc-buy{display:flex;flex-direction:column;gap:12px;position:sticky;top:96px}
+.gmc--m .gmc-tile{background:var(--bg2);border-radius:20px;padding:20px}
+.gmc--m .gmc-tile h4{font-size:15px;font-weight:600;margin-bottom:10px}
+.gmc--m .gmc-note{font-size:13px;color:var(--mute);margin:6px 0 16px}
+.gmc--m .gmc-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gmc--m .gmc-row{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0}
+.gmc--m .gmc-row span:last-child{color:var(--mute);text-align:right}
+.gmc--m .gmc-tile--list{display:flex;flex-direction:column;gap:14px}
+.gmc--m .gmc-gar{display:flex;gap:12px;align-items:center;font-size:14px}
+.gmc--m .gmc-gar i{width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;flex:none;font-weight:600}
+.gmc--m .gmc-gar small{display:block;color:var(--mute);font-size:13px}
+.gmc--m .gmc-two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+
+/* ===== Шаблон 2: usmall ===== */
+.gmc--u .gmc-top{display:grid;grid-template-columns:64px minmax(0,440px) minmax(0,1fr) 320px;gap:28px;align-items:start}
+.gmc--u .gmc-top>.gmc-photo:nth-child(1){grid-column:1/3}
+.gmc--u .gmc-photo{aspect-ratio:3/4;border-radius:12px}
+.gmc--u .gmc-photo__stock{position:absolute;right:14px;bottom:14px;background:#fff;border-radius:999px;padding:4px 12px;font-size:12px}
+.gmc--u .gmc-photo__stock .gmc-stock{font-size:12px}
+.gmc--u .gmc-brand{color:var(--blue);font-weight:600;font-size:16px}
+.gmc--u .gmc-h1{font-size:18px;font-weight:400;line-height:1.35;margin:6px 0 10px}
+.gmc--u .gmc-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.gmc--u .gmc-chip{height:48px;border-radius:10px}
+.gmc--u .gmc-short{font-size:14px;color:#393939;margin:22px 0 0}.gmc--u .gmc-short a{color:var(--blue)}
+.gmc--u .gmc-buy{position:sticky;top:96px}
+.gmc--u .gmc-box{border:1px solid #e8e8e8;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.gmc--u .gmc-price b{font-size:28px;font-weight:700}
+.gmc--u .gmc-brow{display:flex;gap:8px;margin-top:4px}.gmc--u .gmc-brow .gmc-btn{flex:1;height:48px}
+.gmc .gmc-btn--ghost{height:44px;background:none;color:var(--blue)}
+.gmc--u .gmc-links{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.gmc .gmc-lk{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;border-radius:20px;background:var(--bg2);padding:10px 16px;font-size:14px;line-height:1.25;text-align:left}
+.gmc .gmc-lk i{width:34px;height:34px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;flex:none;font-weight:600}
+.gmc .gmc-lk small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.gmc .gmc-lk::after{content:"›";margin-left:auto;color:var(--mute);font-size:20px}
+.gmc--u .gmc-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px}
+.gmc--u .gmc-tags a{padding:8px 14px;border-radius:999px;background:var(--bg2);font-size:13px}
+.gmc--u .gmc-pane{background:var(--bg2);border-radius:24px;padding:32px 36px;margin-top:32px}
+.gmc--u .gmc-pane .gmc-mini__ph{background:#fff;border-radius:0}
+.gmc--u .gmc-specs2{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;align-items:start}
+.gmc--u .gmc-desc--wide{max-width:none}
+
+/* адаптив */
+@media (max-width:1199px){
+  .gmc--m .gmc-top,.gmc--u .gmc-top{grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)}
+  .gmc--m .gmc-buy,.gmc--u .gmc-buy{grid-column:2/4;position:static}
+  .gmc-rail{grid-auto-columns:calc((100% - 32px)/3)}
+  .gmc--m .gmc-two,.gmc--u .gmc-specs2{grid-template-columns:1fr;gap:0}
+  .gmc--m .gmc-two>div+div{margin-top:40px}
+}
+@media (max-width:767px){
+  .gmc--m .gmc-top,.gmc--u .gmc-top{grid-template-columns:1fr;gap:20px}
+  .gmc-thumbs{flex-direction:row;order:2;overflow-x:auto}
+  .gmc--m .gmc-top>.gmc-photo:nth-child(1),.gmc--u .gmc-top>.gmc-photo:nth-child(1),.gmc--m .gmc-buy,.gmc--u .gmc-buy{grid-column:auto}
+  .gmc-photo{order:1}.gmc-info{order:3}.gmc-buy{order:4}
+  .gmc--u .gmc-photo{aspect-ratio:1}
+  .gmc-rail{grid-auto-columns:calc((100% - 16px)/2)}
+  .gmc .gmc-h2{font-size:22px}
+  .gmc--u .gmc-pane{padding:20px;border-radius:20px}
+  .gmc-sticky__t,.gmc-sticky__ph,.gmc-sticky .gmc-btn--sec{display:none}
+  .gmc-sticky__in{padding:0 16px;height:64px}
+  .gmc-sticky .gmc-btn--pri{flex:1}
+}
