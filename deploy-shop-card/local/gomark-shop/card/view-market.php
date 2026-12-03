@@ -167,7 +167,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                         <?= gmcBasketBtn($G, 'ym-btn') ?>
                         <div class="ym-step" data-ym-step hidden>
                             <button type="button" class="ym-step__b" data-ym-q="-1" aria-label="Меньше">−</button>
-                            <a class="ym-step__n" href="<?= SITE_DIR ?>basket/"><b data-ym-qty>1</b><small>шт в корзине</small></a>
+                            <a class="ym-step__n" href="<?= SITE_DIR ?>basket/"><b data-ym-qty>1</b><small>шт</small></a>
                             <button type="button" class="ym-step__b" data-ym-q="1" aria-label="Больше">+</button>
                         </div>
                     </div>
