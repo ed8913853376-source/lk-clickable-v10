@@ -70,8 +70,10 @@ if (!function_exists('gmcE')) {
         foreach ($G['tree'] as $code => $t) {
             $cur = $def['pv'][$code] ?? '';
             $h .= '<div class="gmc-tree__row" data-gmc-prop="' . gmcE($code) . '"><div class="gmc-lbl">' . gmcE($t['name']) . ': <span data-gmc-cur>' . gmcE($cur) . '</span></div><div class="gmc-chips">';
+            $imgs = $t['imgs'] ?? [];
             foreach ($t['values'] as $v) {
-                $h .= '<button type="button" class="gmc-chip' . ($v === $cur ? ' is-on' : '') . '" data-gmc-val="' . gmcE($v) . '">' . gmcE($v) . '</button>';
+                $img = isset($imgs[$v]) ? '<img src="' . gmcE($imgs[$v]) . '" alt="" loading="lazy">' : '';
+                $h .= '<button type="button" class="gmc-chip' . ($img ? ' gmc-chip--img' : '') . ($v === $cur ? ' is-on' : '') . '" data-gmc-val="' . gmcE($v) . '">' . $img . '<span>' . gmcE($v) . '</span></button>';
             }
             $h .= '</div></div>';
         }

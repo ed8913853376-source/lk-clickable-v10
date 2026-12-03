@@ -261,3 +261,94 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
   .gmc-sticky__in{padding:0 16px;height:64px}
   .gmc-sticky .gmc-btn--pri{flex:1}
 }
+
+/* ===== Шаблон 1 v3: элементы и поведение с карточки АТОЛ СТБ 5 на Маркете ===== */
+.gmc--m .ym-badge{display:inline-block;font-size:11px;line-height:16px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px;color:var(--ink)}
+.gmc--m .ym-sub__link{color:var(--blue)!important;font-size:14px;line-height:20px}
+.gmc--m .ym-similar{position:absolute;right:12px;top:12px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px!important;border-radius:10px;background:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:13px;font-weight:500}
+.gmc--m .ym-slide{cursor:zoom-in}
+/* варианты: плитки с картинкой, лента, «Все варианты» */
+.gmc--m .ym-variants{margin:0 0 18px}
+.gmc--m .ym-variants .gmc-tree{margin:0}
+.gmc--m .gmc-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
+.gmc--m .gmc-chips::-webkit-scrollbar{display:none}
+.gmc--m .gmc-chip{flex:none;display:inline-flex;align-items:center;gap:8px}
+.gmc--m .gmc-chip--img{height:60px;padding:0 12px 0 6px;border-radius:13px}
+.gmc--m .gmc-chip--img img{width:36px;height:48px;object-fit:contain;border-radius:6px;background:#fff}
+.gmc--m .ym-pill--sm{margin-top:12px;height:32px;border-radius:13px}
+/* длинные значения характеристик: в одну строку, по стрелке — полностью */
+.gmc--m .ym-keys>div{position:relative}
+.gmc--m .ym-keys>div.is-long dd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}
+.gmc--m .ym-keys>div.is-long{padding-right:22px}
+.gmc--m .ym-keys>div.is-long.is-open dd{white-space:normal;max-width:62%}
+.gmc--m .ym-more-v{position:absolute;right:0;top:4px;width:18px;height:18px;border-radius:50%}
+.gmc--m .ym-more-v::before{content:"";position:absolute;left:5px;top:4px;width:6px;height:6px;border-right:1.6px solid var(--ink);border-bottom:1.6px solid var(--ink);transform:rotate(45deg);transition:transform .15s}
+.gmc--m .is-open>.ym-more-v::before{transform:rotate(-135deg);top:7px}
+.gmc--m .ym-specs__h{font-size:15px;font-weight:600;margin:4px 0 8px}
+.gmc--m .ym-keys--full>.is-extra{display:none}
+.gmc--m .ym-specs.is-all .is-extra{display:flex}
+/* действия над колонкой покупки */
+.gmc--m .ym-acts{display:flex;justify-content:flex-end;gap:20px;margin:-2px 0 2px;min-height:24px}
+.gmc--m .ym-act{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);line-height:16px}
+.gmc--m .ym-act svg{flex:none}
+.gmc--m .ym-act:hover,.gmc--m .ym-act.active{color:var(--blue)}
+.gmc .js-item-action.active svg path{fill:currentColor}
+/* цена с подробностями */
+.gmc--m .ym-price{width:100%;text-align:left;cursor:pointer;position:relative;padding-right:24px!important}
+.gmc--m .ym-price__chev{position:absolute;right:4px;top:16px;width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .15s}
+.gmc--m .ym-price[aria-expanded="true"] .ym-price__chev{transform:rotate(45deg);top:12px}
+.gmc--m .ym-pop{background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.gmc--m .ym-pop__row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.gmc--m .ym-pop__row span:first-child{color:var(--mute)}
+.gmc--m .ym-pop__save{color:var(--green);font-weight:600}
+.gmc--m .ym-pop p{margin:8px 0 0;font-size:13px;color:var(--mute);line-height:18px}
+.gmc--m .ym-pop[hidden],.gmc--m [data-ym-pop-old][hidden],.gmc--m [data-ym-pop-save][hidden]{display:none}
+/* «В корзину» → счётчик */
+.gmc--m .ym-cartbox{display:flex;min-width:0}
+.gmc--m .ym-cartbox>.gmc-btn{flex:1;min-width:0}
+.gmc--m .ym-step{flex:1;display:flex;align-items:center;height:56px;border-radius:12px;background:var(--blue);color:#fff;overflow:hidden}
+.gmc--m .ym-step[hidden]{display:none}
+.gmc--m .ym-step__b{width:44px;height:100%;font-size:24px!important;line-height:1;color:#fff!important;flex:none}
+.gmc--m .ym-step__b:hover{background:rgba(255,255,255,.12)!important}
+.gmc--m .ym-step__n{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff!important;line-height:1.1}
+.gmc--m .ym-step__n b{font-size:16px;font-weight:600}.gmc--m .ym-step__n small{font-size:11px;opacity:.85}
+.gmc .gmc-btn--pri.is-done{background:var(--blue)}
+/* окно «Варианты» */
+.ym-modal{position:fixed;inset:0;z-index:3100;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}
+.ym-modal[hidden]{display:none}
+.ym-modal__box{background:#fff;border-radius:24px;width:min(480px,100%);max-height:min(640px,90vh);display:flex;flex-direction:column;padding:20px 20px 16px;box-shadow:0 12px 48px rgba(0,0,0,.2)}
+.ym-modal__h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ym-modal__h b{font-size:22px;font-weight:600}
+.ym-modal__x{width:32px;height:32px;border-radius:50%!important;background:#f2f2f2!important;font-size:20px!important;line-height:1}
+.ym-modal__list{overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.ym-vrow{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px!important;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(22,22,22,.14);text-align:left;width:100%}
+.ym-vrow:hover{box-shadow:inset 0 0 0 1px rgba(22,22,22,.4)}
+.ym-vrow.is-on{box-shadow:inset 0 0 0 2px #161616}
+.ym-vrow__ph{width:40px;height:52px;flex:none;display:flex;align-items:center;justify-content:center}
+.ym-vrow__ph img{max-width:100%;max-height:100%;object-fit:contain}
+.ym-vrow__t{flex:1;font-size:14px;line-height:18px}.ym-vrow__t small{display:block;color:#6f6f6f;font-size:12px}
+.ym-vrow__p{font-size:15px;font-weight:700;white-space:nowrap}
+/* просмотр фото на весь экран */
+.ym-viewer{position:fixed;inset:0;z-index:3200;background:#fff;display:flex}
+.ym-viewer[hidden]{display:none}
+.ym-viewer__thumbs{width:96px;flex:none;overflow:auto;padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+.ym-viewer__thumbs button{width:72px;height:96px;border-radius:10px;border:2px solid transparent!important;background:#fff!important;padding:4px!important;flex:none}
+.ym-viewer__thumbs button.is-on{border-color:#161616!important}
+.ym-viewer__thumbs img{width:100%;height:100%;object-fit:contain}
+.ym-viewer__stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 72px}
+.ym-viewer__stage img{max-width:100%;max-height:100%;object-fit:contain}
+.ym-viewer__nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%!important;background:#fff!important;box-shadow:0 2px 12px rgba(0,0,0,.15);font-size:26px!important;line-height:1}
+.ym-viewer__nav--prev{left:112px}.ym-viewer__nav--next{right:24px}
+.ym-viewer__x{position:absolute;right:20px;top:20px;width:40px;height:40px;border-radius:50%!important;background:#f2f2f2!important;font-size:24px!important;line-height:1}
+/* полоса: инфо-строка и сердечко */
+.ym-bar__t small{display:block;color:#6f6f6f;font-size:12px;line-height:16px;-webkit-line-clamp:1}
+.ym-bar__fav{width:48px;height:48px;border-radius:12px!important;background:rgba(22,22,22,.07)!important;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ym-bar__fav.active{color:var(--blue)}
+@media (max-width:1279px){.gmc--m .ym-acts{gap:14px}.gmc--m .ym-act span{display:none}.ym-bar__fav{display:none}}
+@media (max-width:1023px){.gmc--m .ym-acts{grid-column:1/-1;justify-content:flex-start}.gmc--m .ym-act span{display:inline}}
+@media (max-width:767px){
+  .gmc--m .ym-acts{margin:4px 0 4px}
+  .ym-viewer__thumbs{display:none}.ym-viewer__stage{padding:56px 8px}.ym-viewer__nav--prev{left:8px}.ym-viewer__nav--next{right:8px}
+  .ym-modal{align-items:flex-end;padding:0}.ym-modal__box{border-radius:24px 24px 0 0;max-height:85vh}
+  .ym-bar .ym-btn{height:52px}
+}

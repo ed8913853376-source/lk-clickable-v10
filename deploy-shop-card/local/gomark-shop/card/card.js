@@ -32,6 +32,8 @@
         b.disabled = !(cur.price > 0);
       });
       root.querySelectorAll('[data-gmc-ocb]').forEach(function (b) { b.setAttribute('data-id', cur.id); });
+      document.querySelectorAll('[data-gmc-offer-attr]').forEach(function (b) { if (b.getAttribute('data-id') != cur.id) { b.setAttribute('data-id', cur.id); b.classList.remove('active'); } });
+      root.dispatchEvent(new CustomEvent('gmc:offer', { detail: cur }));
       root.querySelectorAll('[data-gmc-prop]').forEach(function (row) {
         var c = row.getAttribute('data-gmc-prop');
         var lab = row.querySelector('[data-gmc-cur]'); if (lab) lab.textContent = sel[c] || '';
@@ -78,6 +80,7 @@
             add.disabled = false;
             if (j && j.ok) {
               root.querySelectorAll('[data-gmc-add]').forEach(function (b) { b.classList.add('is-done'); b.textContent = 'В корзине — оформить'; });
+              root.dispatchEvent(new CustomEvent('gmc:added', { detail: { id: +add.dataset.id, qty: j.qty || 1, count: j.count } }));
               try { if (window.BX) BX.onCustomEvent('OnBasketChange'); } catch (er) {}
               try { if (typeof window.basketTop === 'function') window.basketTop('reload'); } catch (er) {}
               if (j.count) document.querySelectorAll('.js-basket-block').forEach(function (bb) {
@@ -117,6 +120,8 @@
       var origPaint = paint; paint = function () { origPaint(); var p = sticky.querySelector('[data-gmc-price]'); if (p && cur) p.textContent = cur.price > 0 ? money(cur.price) : 'Цена по запросу';
         sticky.querySelectorAll('[data-gmc-ocb]').forEach(function (b) { b.setAttribute('data-id', cur.id); }); };
     }
+    root.__gmcSelect = function (id) { var o = offers.filter(function (x) { return x.id === id; })[0]; if (!o) return; cur = o; tree.forEach(function (k) { sel[k] = o.pv[k]; }); paint(); };
+    root.__gmcCur = function () { return cur; };
     paint();
   }
 
@@ -155,6 +160,107 @@
         var sec = root.querySelector('#gmc-specs'); if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
       });
     });
+
+    /* ---- v3: корзина-счётчик, варианты, цена, просмотр фото, поделиться ---- */
+    var data = {}; try { data = JSON.parse(root.querySelector('[data-gmc-json]').textContent); } catch (e) {}
+    var qty = {};
+    var addBtn = root.querySelector('[data-gmc-buy] [data-gmc-add]');
+    var step = root.querySelector('[data-ym-step]'), qEl = root.querySelector('[data-ym-qty]');
+    function headerCount(n) {
+      document.querySelectorAll('.js-basket-block').forEach(function (bb) {
+        var c = bb.querySelector('.header-cart__count');
+        if (n > 0) { bb.classList.remove('header-cart__inner--empty'); bb.classList.add('icon-block-with-counter--count'); if (!c) { c = document.createElement('span'); c.className = 'header-cart__count bg-more-theme count'; bb.appendChild(c); } c.textContent = n; }
+        else { bb.classList.add('header-cart__inner--empty'); bb.classList.remove('icon-block-with-counter--count'); if (c) c.remove(); }
+      });
+    }
+    function curId() { var c = root.__gmcCur && root.__gmcCur(); return c ? c.id : (addBtn ? +addBtn.dataset.id : 0); }
+    function sync() {
+      var id = curId(), q = qty[id] || 0;
+      if (addBtn && step) { addBtn.hidden = q > 0; step.hidden = !(q > 0); if (qEl) qEl.textContent = q; }
+      document.querySelectorAll('.ym-bar [data-gmc-add]').forEach(function (b) { b.textContent = q > 0 ? 'В корзине · ' + q : 'В корзину'; b.classList.toggle('is-done', q > 0); });
+      if (addBtn && q > 0) addBtn.classList.add('is-done');
+      root.querySelectorAll('[data-ym-pick]').forEach(function (r) { r.classList.toggle('is-on', +r.getAttribute('data-ym-pick') === id); });
+    }
+    function post(params) {
+      var fd = new FormData(); Object.keys(params).forEach(function (k) { fd.append(k, params[k]); });
+      fd.append('sessid', (window.BX && BX.bitrix_sessid) ? BX.bitrix_sessid() : '');
+      return fetch(data.addUrl, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); });
+    }
+    if (data.addUrl) post({ action: 'get' }).then(function (j) { if (j && j.ok && j.items) { Object.keys(j.items).forEach(function (k) { qty[+k] = j.items[k]; }); sync(); } }).catch(function () {});
+    root.addEventListener('gmc:added', function (e) { qty[e.detail.id] = e.detail.qty; sync(); });
+    root.addEventListener('gmc:offer', function () { setTimeout(sync, 0); });
+    root.querySelectorAll('[data-ym-q]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = curId(), nq = Math.max(0, (qty[id] || 0) + (+b.getAttribute('data-ym-q')));
+        step.style.opacity = '.6';
+        post({ action: 'set', id: id, q: nq }).then(function (j) {
+          step.style.opacity = '';
+          if (j && j.ok) { qty[id] = j.qty; if (!j.qty && addBtn) { addBtn.classList.remove('is-done'); addBtn.textContent = 'В корзину'; } sync(); headerCount(j.count); try { if (typeof window.basketTop === 'function') window.basketTop('reload'); } catch (er) {} }
+        }).catch(function () { step.style.opacity = ''; });
+      });
+    });
+    // длинные значения характеристик
+    root.addEventListener('click', function (e) { var x = e.target.closest('[data-ym-expand]'); if (x) x.parentElement.classList.toggle('is-open'); });
+    // все характеристики
+    var sAll = root.querySelector('[data-ym-specs-all]'), specs = root.querySelector('[data-ym-specs]');
+    if (sAll && specs) sAll.addEventListener('click', function () { var on = specs.classList.toggle('is-all'); sAll.textContent = on ? 'Свернуть' : 'Все характеристики'; });
+    // «Похожие» на фото
+    var sim = root.querySelector('[data-ym-similar]');
+    if (sim) sim.addEventListener('click', function () { var t = root.querySelector('#gmc-similar'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' }); });
+    // цена: подробности
+    var pb = root.querySelector('[data-ym-price-pop]'), pop = root.querySelector('[data-ym-pop]');
+    function fillPop() {
+      var c = root.__gmcCur && root.__gmcCur(); if (!c || !pop) return;
+      var m = function (v) { return Math.round(v).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₽'; };
+      var has = c.base > c.price && c.price > 0;
+      pop.querySelector('[data-gmc-price]').textContent = c.price > 0 ? m(c.price) : 'по запросу';
+      pop.querySelector('[data-ym-pop-old]').hidden = !has; pop.querySelector('[data-ym-pop-save]').hidden = !has;
+      if (has) { pop.querySelector('[data-gmc-old-txt]').textContent = m(c.base); pop.querySelector('[data-gmc-save]').textContent = m(c.base - c.price); }
+    }
+    if (pb && pop) {
+      pb.addEventListener('click', function () { var open = pop.hidden; fillPop(); pop.hidden = !open; pb.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+      root.addEventListener('gmc:offer', fillPop);
+    }
+    // окно «Варианты»
+    var modal = root.querySelector('[data-ym-modal]'), allv = root.querySelector('[data-ym-allv]');
+    function closeModal() { if (modal) { modal.hidden = true; document.documentElement.style.overflow = ''; } }
+    if (modal && allv) {
+      document.body.appendChild(modal);
+      allv.addEventListener('click', function () { sync(); modal.hidden = false; document.documentElement.style.overflow = 'hidden'; });
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal || e.target.closest('[data-ym-close]')) { closeModal(); return; }
+        var r = e.target.closest('[data-ym-pick]'); if (r && root.__gmcSelect) { root.__gmcSelect(+r.getAttribute('data-ym-pick')); sync(); closeModal(); }
+      });
+    }
+    // просмотр фото на весь экран
+    var viewer = root.querySelector('[data-ym-viewer]');
+    if (viewer) {
+      document.body.appendChild(viewer);
+      var list = []; try { list = JSON.parse(viewer.querySelector('[data-ym-vlist]').textContent); } catch (e) {}
+      var vimg = viewer.querySelector('[data-ym-vimg]'), vi = 0;
+      var show = function (i) { vi = (i + list.length) % list.length; vimg.src = list[vi]; viewer.querySelectorAll('[data-ym-vgo]').forEach(function (b, k) { b.classList.toggle('is-on', k === vi); }); };
+      var open = function (i) { if (!list.length) return; show(i); viewer.hidden = false; document.documentElement.style.overflow = 'hidden'; };
+      var close = function () { viewer.hidden = true; document.documentElement.style.overflow = ''; };
+      root.querySelectorAll('[data-ym-zoom]').forEach(function (s) { s.addEventListener('click', function () { open(+s.getAttribute('data-ym-zoom')); }); });
+      viewer.addEventListener('click', function (e) {
+        var g = e.target.closest('[data-ym-vgo]'); if (g) { show(+g.getAttribute('data-ym-vgo')); return; }
+        var st = e.target.closest('[data-ym-vstep]'); if (st) { show(vi + (+st.getAttribute('data-ym-vstep'))); return; }
+        if (e.target.closest('[data-ym-vclose]') || e.target.classList.contains('ym-viewer__stage')) close();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!viewer.hidden) { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') show(vi + 1); if (e.key === 'ArrowLeft') show(vi - 1); }
+        else if (modal && !modal.hidden && e.key === 'Escape') closeModal();
+      });
+    }
+    // поделиться
+    var shr = root.querySelector('[data-ym-share]');
+    if (shr) shr.addEventListener('click', function () {
+      var url = location.href.split('#')[0].replace(/[?&]gmcard=\d/, '').replace(/\?$/, '');
+      if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+      var done = function () { var n = document.createElement('div'); n.textContent = 'Ссылка скопирована'; n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161616;color:#fff;padding:12px 18px;border-radius:12px;z-index:3300;font-size:14px'; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 2500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
+    });
+
     var clamp = root.querySelector('[data-ym-clamp]'), more = root.querySelector('[data-ym-more]');
     if (clamp && more) {
       if (clamp.scrollHeight <= clamp.clientHeight + 4) { clamp.classList.add('is-open'); more.style.display = 'none'; }

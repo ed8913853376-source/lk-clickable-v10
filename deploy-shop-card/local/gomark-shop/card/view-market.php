@@ -1,14 +1,21 @@
 <?php
-/* GOMARK SHOP: шаблон 1 — раскладка как у Яндекс Маркета (v2) */
+/* GOMARK SHOP: шаблон 1 — раскладка и поведение как у Яндекс Маркета (v3) */
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 require_once __DIR__ . '/parts.php';
 $G = $arResult['GM'];
-$keys = array_slice(array_values(array_filter($G['props'], static function ($p) { return mb_strlen($p['v']) <= 40; })), 0, 6);
+$keys = array_slice($G['props'], 0, 6);
 $photos = gmcPhotos($G);
 $o = $G['offers'][$G['def']] ?? ['price' => 0, 'base' => 0, 'avail' => false, 'id' => 0];
 $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] / $o['base'] * 100) : 0;
+$specsShort = 10;
+$heart = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+$cmp = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+$shr = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$favBtn = static function ($cls, $withText) use ($o, $heart) {
+    return '<button type="button" class="js-item-action ' . $cls . '" data-action="favorite" data-id="' . (int)$o['id'] . '" data-gmc-offer-attr title="В избранное" data-title="В избранное" data-title_added="В избранном" data-notice="1">' . $heart . ($withText ? '<span>В избранное</span>' : '') . '</button>';
+};
 ?>
 <div class="gmc gmc--m" data-gmc>
     <?= gmcJson($G) ?>
@@ -17,7 +24,7 @@ $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] 
             <div class="ym-top">
                 <?php if (count($photos) > 1): ?>
                     <div class="ym-thumbs" data-ym-thumbs>
-                        <?php foreach (array_slice($photos, 0, 8) as $i => $p): ?>
+                        <?php foreach (array_slice($photos, 0, 10) as $i => $p): ?>
                             <button type="button" class="ym-thumb<?= $i === 0 ? ' is-on' : '' ?>" data-ym-go="<?= $i ?>"><img src="<?= gmcE($p['thumb']) ?>" alt="" loading="lazy"></button>
                         <?php endforeach; ?>
                     </div>
@@ -25,7 +32,7 @@ $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] 
                 <div class="ym-gallery">
                     <div class="ym-slides" data-ym-slides>
                         <?php if ($photos): foreach ($photos as $i => $p): ?>
-                            <div class="ym-slide"><img src="<?= gmcE($p['big']) ?>" alt="<?= gmcE($G['name']) ?>"<?= $i ? ' loading="lazy"' : ' data-gmc-main' ?>></div>
+                            <div class="ym-slide" data-ym-zoom="<?= $i ?>"><img src="<?= gmcE($p['big']) ?>" alt="<?= gmcE($G['name']) ?>"<?= $i ? ' loading="lazy"' : ' data-gmc-main' ?>></div>
                         <?php endforeach; else: ?>
                             <div class="ym-slide ym-slide--empty">Фото скоро появится</div>
                         <?php endif; ?>
@@ -34,17 +41,27 @@ $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] 
                         <div class="ym-dots" data-ym-dots><?php foreach ($photos as $i => $p): ?><i<?= $i === 0 ? ' class="is-on"' : '' ?>></i><?php endforeach; ?></div>
                     <?php endif; ?>
                     <?php if ($G['warranty']): ?><span class="ym-pin">Гарантия <?= gmcE($G['warranty']) ?></span><?php endif; ?>
+                    <?php if ($G['rail']): ?><button type="button" class="ym-similar" data-ym-similar><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 7h8M3 17h8" stroke="currentColor" stroke-width="2"/></svg>Похожие</button><?php endif; ?>
                 </div>
                 <div class="ym-info">
+                    <?php if ($G['section']): ?><a class="ym-badge" href="<?= gmcE($G['section']['url']) ?>"><?= gmcE($G['section']['name']) ?></a><?php endif; ?>
                     <h1 class="ym-h1"><?php if ($G['brand']): ?><a class="ym-brand" href="<?= SITE_DIR ?>search/?q=<?= urlencode($G['brand']) ?>"><?= gmcE($G['brand']) ?> ›</a> <?php endif; ?><?= gmcE($G['name']) ?></h1>
                     <div class="ym-sub">
                         <?= gmcStock($G) ?>
                         <?php if ($G['article']): ?><span class="ym-dot">·</span><span>Арт. <?= gmcE($G['article']) ?></span><?php endif; ?>
+                        <?php if (!empty($G['forms']['question'])): ?><span class="ym-dot">·</span><?= gmcFormBtn($G, 'Задать вопрос', 'ym-sub__link') ?><?php endif; ?>
                     </div>
-                    <?= gmcTree($G) ?>
+                    <?php if ($G['tree']): ?>
+                        <div class="ym-variants">
+                            <?= gmcTree($G) ?>
+                            <?php if (count($G['offers']) > 2): ?><button type="button" class="ym-pill ym-pill--sm" data-ym-allv>Все варианты · <?= count($G['offers']) ?></button><?php endif; ?>
+                        </div>
+                    <?php endif; ?>
                     <?php if ($keys): ?>
                         <dl class="ym-keys">
-                            <?php foreach ($keys as $p): ?><div><dt><?= gmcE($p['n']) ?></dt><dd><?= gmcE($p['v']) ?></dd></div><?php endforeach; ?>
+                            <?php foreach ($keys as $p): $long = mb_strlen($p['v']) > 34; ?>
+                                <div<?= $long ? ' class="is-long"' : '' ?>><dt><?= gmcE($p['n']) ?></dt><dd><?= gmcE($p['v']) ?></dd><?php if ($long): ?><button type="button" class="ym-more-v" data-ym-expand aria-label="Показать полностью"></button><?php endif; ?></div>
+                            <?php endforeach; ?>
                         </dl>
                         <button type="button" class="ym-pill" data-ym-tab-go="specs">Все характеристики</button>
                     <?php endif; ?>
@@ -52,7 +69,7 @@ $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] 
             </div>
 
             <?php if ($G['rail']): ?>
-                <section class="ym-sec ym-sec--rail">
+                <section class="ym-sec ym-sec--rail" id="gmc-similar">
                     <h2 class="ym-h2">Ещё может подойти</h2>
                     <div class="ym-rail-wrap">
                         <div class="ym-rail" data-ym-rail>
@@ -85,9 +102,15 @@ $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] 
                     <?php endif; ?>
                     <?php if ($G['props']): ?>
                         <div class="ym-pane<?= $G['desc'] ? '' : ' is-on' ?>" data-ym-pane="specs">
-                            <dl class="ym-keys ym-keys--full">
-                                <?php foreach ($G['props'] as $p): ?><div><dt><?= gmcE($p['n']) ?></dt><dd><?= gmcE($p['v']) ?></dd></div><?php endforeach; ?>
-                            </dl>
+                            <div class="ym-specs" data-ym-specs>
+                                <div class="ym-specs__h">Общие характеристики</div>
+                                <dl class="ym-keys ym-keys--full">
+                                    <?php foreach ($G['props'] as $i => $p): $long = mb_strlen($p['v']) > 60; ?>
+                                        <div class="<?= $i >= $specsShort ? 'is-extra' : '' ?><?= $long ? ' is-long' : '' ?>"><dt><?= gmcE($p['n']) ?></dt><dd><?= gmcE($p['v']) ?></dd><?php if ($long): ?><button type="button" class="ym-more-v" data-ym-expand aria-label="Показать полностью"></button><?php endif; ?></div>
+                                    <?php endforeach; ?>
+                                </dl>
+                            </div>
+                            <?php if (count($G['props']) > $specsShort): ?><button type="button" class="ym-pill" data-ym-specs-all>Все характеристики</button><?php endif; ?>
                         </div>
                     <?php endif; ?>
                     <?php if ($G['files']): ?>
@@ -98,13 +121,35 @@ $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] 
         </div>
 
         <aside class="ym-aside">
+            <div class="ym-acts">
+                <button type="button" class="js-item-action ym-act" data-action="compare" data-id="<?= (int)$o['id'] ?>" data-gmc-offer-attr title="Сравнить" data-title="Сравнить" data-title_added="В сравнении" data-notice="1"><?= $cmp ?><span>Сравнить</span></button>
+                <?= $favBtn('ym-act', true) ?>
+                <button type="button" class="ym-act" data-ym-share><?= $shr ?><span>Поделиться</span></button>
+            </div>
             <div class="ym-tile ym-buy" data-gmc-buy>
-                <div class="ym-price">
+                <button type="button" class="ym-price" data-ym-price-pop aria-expanded="false">
                     <b data-gmc-price><?= $o['price'] > 0 ? gmcMoney($o['price']) : 'Цена по запросу' ?></b>
                     <s data-gmc-old<?= $disc ? '' : ' hidden' ?>><?= gmcMoney($o['base']) ?></s>
                     <em data-gmc-disc<?= $disc ? '' : ' hidden' ?>>−<?= $disc ?>%</em>
+                    <i class="ym-price__chev" aria-hidden="true"></i>
+                </button>
+                <div class="ym-pop" data-ym-pop hidden>
+                    <div class="ym-pop__row"><span>Цена</span><b data-gmc-price></b></div>
+                    <div class="ym-pop__row" data-ym-pop-old><span>Без скидки</span><span data-gmc-old-txt></span></div>
+                    <div class="ym-pop__row" data-ym-pop-save><span>Экономия</span><span class="ym-pop__save" data-gmc-save></span></div>
+                    <p>Цена указана за 1 шт. Для юрлиц — оплата по счёту, закрывающие документы.</p>
                 </div>
-                <div class="ym-btns"><?= gmcOcbBtn($G, 'ym-btn') ?><?= gmcBasketBtn($G, 'ym-btn') ?></div>
+                <div class="ym-btns" data-ym-btns>
+                    <?= gmcOcbBtn($G, 'ym-btn') ?>
+                    <div class="ym-cartbox" data-ym-cartbox>
+                        <?= gmcBasketBtn($G, 'ym-btn') ?>
+                        <div class="ym-step" data-ym-step hidden>
+                            <button type="button" class="ym-step__b" data-ym-q="-1" aria-label="Меньше">−</button>
+                            <a class="ym-step__n" href="<?= SITE_DIR ?>basket/"><b data-ym-qty>1</b><small>в корзине</small></a>
+                            <button type="button" class="ym-step__b" data-ym-q="1" aria-label="Больше">+</button>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="ym-tile">
                 <div class="ym-tile__h">Доставка и подключение</div>
@@ -123,11 +168,42 @@ $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] 
         </aside>
     </div>
 
+    <?php if (count($G['offers']) > 2): ?>
+        <div class="gmc ym-modal" data-ym-modal hidden>
+            <div class="ym-modal__box" role="dialog" aria-modal="true" aria-label="Варианты">
+                <div class="ym-modal__h"><b>Варианты</b><button type="button" class="ym-modal__x" data-ym-close aria-label="Закрыть">×</button></div>
+                <div class="ym-modal__list">
+                    <?php foreach ($G['offers'] as $i => $of): ?>
+                        <button type="button" class="ym-vrow<?= $i === $G['def'] ? ' is-on' : '' ?>" data-ym-pick="<?= (int)$of['id'] ?>">
+                            <span class="ym-vrow__ph"><?php $th = $of['thumb'] ?: ($photos[0]['thumb'] ?? ''); if ($th): ?><img src="<?= gmcE($th) ?>" alt="" loading="lazy"><?php endif; ?></span>
+                            <span class="ym-vrow__t"><?= gmcE($of['label'] ?: $G['name']) ?><small><?= $of['avail'] ? 'В наличии' : 'Под заказ' ?></small></span>
+                            <b class="ym-vrow__p"><?= $of['price'] > 0 ? gmcMoney($of['price']) : '—' ?></b>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($photos): ?>
+        <div class="gmc ym-viewer" data-ym-viewer hidden>
+            <div class="ym-viewer__thumbs">
+                <?php foreach ($photos as $i => $p): ?><button type="button" data-ym-vgo="<?= $i ?>"><img src="<?= gmcE($p['thumb']) ?>" alt="" loading="lazy"></button><?php endforeach; ?>
+            </div>
+            <div class="ym-viewer__stage"><img data-ym-vimg src="" alt="<?= gmcE($G['name']) ?>"></div>
+            <button type="button" class="ym-viewer__nav ym-viewer__nav--prev" data-ym-vstep="-1" aria-label="Назад">‹</button>
+            <button type="button" class="ym-viewer__nav ym-viewer__nav--next" data-ym-vstep="1" aria-label="Дальше">›</button>
+            <button type="button" class="ym-viewer__x" data-ym-vclose aria-label="Закрыть">×</button>
+            <script type="application/json" data-ym-vlist><?= json_encode(array_column($photos, 'big'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+        </div>
+    <?php endif; ?>
+
     <div class="gmc ym-bar" data-gmc-sticky>
         <div class="ym-bar__in">
             <span class="ym-bar__ph"><?php if (!empty($photos[0])): ?><img src="<?= gmcE($photos[0]['thumb']) ?>" alt=""><?php endif; ?></span>
-            <span class="ym-bar__t"><?= gmcE($G['name']) ?></span>
+            <span class="ym-bar__t"><?= gmcE($G['name']) ?><small><?= $o['avail'] ? 'В наличии' : 'Под заказ' ?><?= $G['article'] ? ' · Арт. ' . gmcE($G['article']) : '' ?></small></span>
             <b class="ym-bar__p" data-gmc-price><?= $o['price'] > 0 ? gmcMoney($o['price']) : '' ?></b>
+            <?= $favBtn('ym-bar__fav', false) ?>
             <?= gmcOcbBtn($G, 'ym-btn ym-btn--bar') ?><?= gmcBasketBtn($G, 'ym-btn ym-btn--bar') ?>
         </div>
     </div>

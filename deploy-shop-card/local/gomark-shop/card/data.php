@@ -145,10 +145,12 @@ if ($sku) {
             if ($c === 'MORE_PHOTO' && !empty($p['VALUE'])) {
                 $v = is_array($p['VALUE']) ? reset($p['VALUE']) : $p['VALUE'];
                 $o['img'] = $gmImg($v);
+                $o['thumb'] = $gmImg($v, 120, 160);
             }
         }
         if ($o['img'] === '' && ($f['DETAIL_PICTURE'] || $f['PREVIEW_PICTURE'])) {
             $o['img'] = $gmImg($f['DETAIL_PICTURE'] ?: $f['PREVIEW_PICTURE']);
+            $o['thumb'] = $gmImg($f['DETAIL_PICTURE'] ?: $f['PREVIEW_PICTURE'], 120, 160);
         }
         $offers[] = $o + $priceOf((int)$f['ID']);
     }
@@ -196,6 +198,30 @@ if (count($offers) > 1) {
     }
     unset($o);
 }
+/* подпись предложения и картинки для плиток вариантов */
+foreach ($offers as &$o) {
+    $parts = [];
+    foreach ($tree as $c => $t) {
+        $v = $o['pv'][$c] ?? '';
+        $parts[] = ($v === 'Без') ? ('без ' . mb_strtolower(preg_replace('/\s*\(.*\)$/u', '', $t['name']))) : $v;
+    }
+    $o['label'] = $parts ? implode(', ', $parts) : '';
+    $o['thumb'] = $o['thumb'] ?? '';
+}
+unset($o);
+foreach ($tree as $c => &$t) {
+    $imgs = [];
+    foreach ($t['values'] as $v) {
+        foreach ($offers as $o) {
+            if (($o['pv'][$c] ?? '') === $v && $o['thumb'] !== '') {
+                $imgs[$v] = $o['thumb'];
+                break;
+            }
+        }
+    }
+    $t['imgs'] = (count($imgs) === count($t['values']) && count(array_unique($imgs)) > 1) ? $imgs : [];
+}
+unset($t);
 $GM['tree'] = $tree;
 $GM['offers'] = $offers;
 
