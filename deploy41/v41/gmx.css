@@ -246,5 +246,15 @@
 body:has(.gmx) .header__inner{position:relative!important}
 .body.index .gm-home.gmx{margin-left:0;margin-right:0}
 .body.index .gm-home.gmx~.drag-block{display:none!important}
+/* v41.14: «Доступ к конфигуратору» — третья плитка в ряду режимов, включается переключателем (как бонусы в форме оплаты) */
+.gmx .gmx-cloud .g4-modes{display:flex!important;flex-wrap:wrap;gap:8px}
+.gmx .gmx-conf{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center!important;gap:16px;cursor:pointer;text-align:left}
+.gmx .gmx-conf-t{display:flex;flex-direction:column}
+.gmx .gmx-conf input[role=switch]{appearance:none;-webkit-appearance:none;position:relative;flex:none;box-sizing:border-box;width:40px;height:24px;margin:0;padding:0;border:1px solid #8d8d8d;border-radius:999px;background:#c6c6c6;cursor:pointer;transition:background-color .15s,border-color .15s}
+.gmx .gmx-conf input[role=switch]::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.gmx .gmx-conf input[role=switch]:checked{background:var(--b);border-color:var(--b)}
+.gmx .gmx-conf input[role=switch]:checked::after{transform:translateX(16px)}
+.gmx .gmx-conf input[role=switch]:focus-visible{outline:2px solid var(--b);outline-offset:3px}
+.gmx .gmx-conf:has(input:checked){border-color:var(--b)!important;background:#edf5ff!important}
 /* шрифт верхнего меню — как на макете (только на странице с этой главной) */
 body:has(.gmx) .header__top-part :is(a,span,div,button){font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif}

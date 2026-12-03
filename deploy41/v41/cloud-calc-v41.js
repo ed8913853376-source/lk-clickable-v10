@@ -69,7 +69,7 @@
   $$('[data-g4-price="conf"]').forEach(function(e){e.textContent=rub(cfg.conf.price)});
   $$('[data-g4-price="server"]').forEach(function(e){e.textContent=rub((cfg.modes.cs||{}).base||0)});
   $$('[data-g4-mode]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-g4-mode')===st.mode?'true':'false')});
-  var conf=$('[data-g4-conf]'); conf.setAttribute('aria-pressed',st.conf?'true':'false'); conf.textContent=st.conf?'✓ Добавлен':'+ Добавить';
+  var conf=$('[data-g4-conf]'); if('checked' in conf && conf.type==='checkbox'){conf.checked=st.conf;} else {conf.setAttribute('aria-pressed',st.conf?'true':'false'); conf.textContent=st.conf?'✓ Добавлен':'+ Добавить';}
 
   var L=lines(), total=L.reduce(function(s,l){return s+l[1]},0), n=nb();
   var box2=$('[data-g4-lines]'); box2.innerHTML='';
@@ -85,7 +85,7 @@
  function clamp(){st.users=Math.max(1,Math.min(cfg.maxUsers,st.users)); st.rdp=Math.max(0,Math.min(st.users,st.rdp));}
 
  root.addEventListener('click',function(e){
-  var t=e.target.closest('[data-gq],[data-gb],[data-gr],[data-g4-inc],[data-g4-dec],[data-g4-mode],[data-g4-conf]'); if(!t||!root.contains(t)) return;
+  var t=e.target.closest('[data-gq],[data-gb],[data-gr],[data-g4-inc],[data-g4-dec],[data-g4-mode],button[data-g4-conf]'); if(!t||!root.contains(t)) return;
   if(t.hasAttribute('data-gq')){var k=t.getAttribute('data-gq'); if(st.bases[k]) delete st.bases[k]; else add(k);}
   else if(t.hasAttribute('data-gb')){var b=t.getAttribute('data-gb'),v=st.bases[b]+(+t.getAttribute('data-d')); if(v<1) delete st.bases[b]; else if(nb()<cfg.maxBases||v<st.bases[b]) st.bases[b]=v;}
   else if(t.hasAttribute('data-gr')) delete st.bases[t.getAttribute('data-gr')];
@@ -95,7 +95,10 @@
   else st.conf=!st.conf;
   clamp(); render();
  });
- root.addEventListener('change',function(e){var s=e.target.closest('[data-go]'); if(s&&s.value){add(s.value); render();}});
+ root.addEventListener('change',function(e){
+  if(e.target.matches&&e.target.matches('input[data-g4-conf]')){st.conf=e.target.checked; render(); return;}
+  var s=e.target.closest('[data-go]'); if(s&&s.value){add(s.value); render();}
+ });
  /* без выбранной программы «К оплате» не ведёт никуда */
  $('[data-g4-pay]').addEventListener('click',function(e){if(!nb()){e.preventDefault(); var f=box.querySelector('button,select'); if(f) f.focus();}});
  render();
