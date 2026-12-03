@@ -392,3 +392,22 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
 @media (max-width:1279px){.gmc--m .ym-recs__grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:1023px){.gmc--m .ym-recs__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:767px){.gmc--m .ym-recs{margin-top:32px}.gmc--m .ym-recs__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}
+
+/* ===== v6: ровные кнопки покупки, пунктир в характеристиках, иконки, плитка оплаты ===== */
+.gmc--m .ym-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gmc--m .ym-btns>*{width:100%;min-width:0}
+.gmc .ym-btn,.gmc--m .ym-step{height:56px!important;border-radius:12px!important;padding:0 12px!important;font-size:16px!important;font-weight:500!important;line-height:20px!important;margin:0!important;box-sizing:border-box;width:100%}
+.gmc--m .ym-cartbox,.gmc--m .ym-cartbox>.gmc-btn{width:100%}
+.gmc--m .ym-step{padding:0!important;justify-content:space-between}
+.gmc--m .ym-step__b{width:48px}
+.gmc--m .ym-step__n{flex-direction:row;gap:6px}
+.gmc--m .ym-step__n b{font-size:18px}.gmc--m .ym-step__n small{font-size:13px}
+.ym-bar .ym-btn{width:176px!important;flex:none}
+.gmc--m .ym-keys>div::after{border-bottom:1px dashed rgba(22,22,22,.3)!important}
+.gmc .ym-ico{flex:none;display:block}
+.gmc--m .ym-similar .ym-ico{width:18px;height:18px}
+.gmc--m .ym-act{height:28px}
+.gmc--m .ym-paychips{display:flex;flex-wrap:wrap;gap:6px}
+.gmc--m .ym-paychips span{height:30px;padding:0 12px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;font-size:13px;font-weight:500}
+.gmc--m .ym-tile__note{margin-top:10px;font-size:12px;line-height:16px;color:var(--mute)}
+@media (max-width:767px){.ym-bar .ym-btn{width:auto!important;flex:1 1 0}}

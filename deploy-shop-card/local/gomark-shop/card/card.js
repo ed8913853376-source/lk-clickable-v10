@@ -188,7 +188,7 @@
     function sync() {
       var id = curId(), q = qty[id] || 0;
       if (addBtn && step) { addBtn.hidden = q > 0; step.hidden = !(q > 0); if (qEl) qEl.textContent = q; }
-      document.querySelectorAll('.ym-bar [data-gmc-add]').forEach(function (b) { b.textContent = q > 0 ? 'В корзине · ' + q : 'В корзину'; b.classList.toggle('is-done', q > 0); });
+      document.querySelectorAll('.ym-bar [data-gmc-add]').forEach(function (b) { b.textContent = q > 0 ? 'В корзине: ' + q + ' шт' : 'В корзину'; b.classList.toggle('is-done', q > 0); });
       if (addBtn && q > 0) addBtn.classList.add('is-done');
       root.querySelectorAll('[data-ym-pick]').forEach(function (r) { r.classList.toggle('is-on', +r.getAttribute('data-ym-pick') === id); });
     }

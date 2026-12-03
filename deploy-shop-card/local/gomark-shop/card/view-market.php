@@ -10,9 +10,10 @@ $photos = gmcPhotos($G);
 $o = $G['offers'][$G['def']] ?? ['price' => 0, 'base' => 0, 'avail' => false, 'id' => 0];
 $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] / $o['base'] * 100) : 0;
 $specsShort = 10;
-$heart = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-$cmp = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
-$shr = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$heart = '<svg class="ym-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+$cmp = '<svg class="ym-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="4" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="4" width="4" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="16" y="8" width="4" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+$shr = '<svg class="ym-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V3.5M7.5 8 12 3.5 16.5 8M8 11H6.5A2.5 2.5 0 0 0 4 13.5v4A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-4a2.5 2.5 0 0 0-2.5-2.5H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$sim = '<svg class="ym-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 15 4-4 3 3 2-2 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19.5 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor"/></svg>';
 $favBtn = static function ($cls, $withText) use ($o, $heart) {
     return '<button type="button" class="js-item-action ' . $cls . '" data-action="favorite" data-id="' . (int)$o['id'] . '" data-gmc-offer-attr title="В избранное" data-title="В избранное" data-title_added="В избранном" data-notice="1">' . $heart . ($withText ? '<span>В избранное</span>' : '') . '</button>';
 };
@@ -42,7 +43,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                         <div class="ym-dots" data-ym-dots><?php foreach ($photos as $i => $p): ?><i<?= $i === 0 ? ' class="is-on"' : '' ?>></i><?php endforeach; ?></div>
                     <?php endif; ?>
                     <?php if ($G['warranty']): ?><span class="ym-pin">Гарантия <?= gmcE($G['warranty']) ?></span><?php endif; ?>
-                    <?php if ($G['rail']): ?><button type="button" class="ym-similar" data-ym-similar><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 7h8M3 17h8" stroke="currentColor" stroke-width="2"/></svg>Похожие</button><?php endif; ?>
+                    <?php if ($G['rail']): ?><button type="button" class="ym-similar" data-ym-similar><?= $sim ?>Похожие</button><?php endif; ?>
                 </div>
                 <div class="ym-info">
                     <div class="ym-badges">
@@ -166,7 +167,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                         <?= gmcBasketBtn($G, 'ym-btn') ?>
                         <div class="ym-step" data-ym-step hidden>
                             <button type="button" class="ym-step__b" data-ym-q="-1" aria-label="Меньше">−</button>
-                            <a class="ym-step__n" href="<?= SITE_DIR ?>basket/"><b data-ym-qty>1</b><small>в корзине</small></a>
+                            <a class="ym-step__n" href="<?= SITE_DIR ?>basket/"><b data-ym-qty>1</b><small>шт в корзине</small></a>
                             <button type="button" class="ym-step__b" data-ym-q="1" aria-label="Больше">+</button>
                         </div>
                     </div>
@@ -182,13 +183,26 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
             <div class="ym-tile">
                 <div class="ym-tile__h">Доставка и подключение</div>
                 <ul class="ym-deliv">
-                    <li><b>Самовывоз</b> — Томск</li>
-                    <li><b>Доставка</b> — по Томску и транспортной компанией по России</li>
+                    <?php if ($G['deliv']['own']): foreach ($G['deliv']['own'] as $dn): ?>
+                        <li><b><?= gmcE($dn) ?></b><?= mb_stripos($dn, 'самовывоз') !== false ? ' — Томск' : ' — по Томску' ?></li>
+                    <?php endforeach; else: ?>
+                        <li><b>Самовывоз</b> — Томск</li>
+                    <?php endif; ?>
+                    <?php if ($G['deliv']['tk']): ?><li><b>По России</b> — <?= gmcE(implode(', ', array_slice($G['deliv']['tk'], 0, 6))) ?></li><?php endif; ?>
                     <li><b>Подключение</b> — регистрация в ФНС, настройка с 1С</li>
                 </ul>
                 <?= gmcFormBtn($G, '<i aria-hidden="true">⌖</i><span>Рассчитать доставку в ваш город<small>Ответим с ценой и сроком</small></span>', 'ym-addr') ?>
                 <?php if ($G['warranty']): ?><div class="ym-tile__foot"><span>Гарантия производителя</span><span><?= gmcE($G['warranty']) ?></span></div><?php endif; ?>
             </div>
+            <?php if ($G['pay']): ?>
+                <div class="ym-tile ym-tile--pay">
+                    <div class="ym-tile__h">Способы оплаты</div>
+                    <div class="ym-paychips">
+                        <?php foreach ($G['pay'] as $pn): ?><span><?= gmcE($pn) ?></span><?php endforeach; ?>
+                    </div>
+                    <div class="ym-tile__note">Юрлицам и ИП — оплата по счёту, закрывающие документы</div>
+                </div>
+            <?php endif; ?>
             <div class="ym-seller">
                 <span class="ym-seller__ava">G</span>
                 <span class="ym-seller__t"><b>GoMark</b><small>Продавец · сервисный центр в Томске</small></span>

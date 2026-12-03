@@ -336,6 +336,43 @@ if ($GM['short'] === '' && $GM['desc'] !== '') {
     $GM['short'] = TruncateText(trim(strip_tags($GM['desc'])), 180);
 }
 
+/* ---------- оплата и доставка из настроек магазина ---------- */
+$GM['pay'] = [];
+$GM['deliv'] = ['own' => [], 'tk' => []];
+if (Loader::includeModule('sale')) {
+    $r = \Bitrix\Sale\PaySystem\Manager::getList(['filter' => ['=ACTIVE' => 'Y'], 'select' => ['ID', 'NAME', 'ACTION_FILE'], 'order' => ['SORT' => 'ASC']]);
+    while ($x = $r->fetch()) {
+        if ($x['ACTION_FILE'] === 'inner' || mb_stripos($x['NAME'], 'бонус') !== false) {
+            continue;
+        }
+        $GM['pay'][] = (string)$x['NAME'];
+    }
+    $r = \Bitrix\Sale\Delivery\Services\Table::getList(['filter' => ['=ACTIVE' => 'Y'], 'select' => ['ID', 'NAME', 'CLASS_NAME'], 'order' => ['SORT' => 'ASC']]);
+    while ($x = $r->fetch()) {
+        $cls = (string)$x['CLASS_NAME'];
+        if (strpos($cls, 'Configurable') !== false) {
+            $rs = \Bitrix\Sale\Internals\ServiceRestrictionTable::getList(['filter' => ['=SERVICE_ID' => $x['ID'], '=SERVICE_TYPE' => 0]]);
+            $ok = false;
+            while ($q = $rs->fetch()) {
+                if (strpos($q['CLASS_NAME'], 'BySite') !== false && in_array(SITE_ID, (array)($q['PARAMS']['SITE_ID'] ?? []), true)) {
+                    $ok = true;
+                }
+            }
+            if ($ok) {
+                $GM['deliv']['own'][] = (string)$x['NAME'];
+            }
+        } elseif (strpos($cls, 'AutomaticProfile') !== false && mb_stripos($x['NAME'], 'почту') === false) {
+            $n = trim(preg_replace('/\s*\(.*$/u', '', $x['NAME']));
+            $n = preg_replace('/^EMS\s+/u', '', $n);
+            if ($n !== '' && !preg_match('/^(Доставка курьером|Самовывоз|Постамат)$/u', $n)) {
+                $GM['deliv']['tk'][$n] = $n;
+            }
+        }
+    }
+    $GM['deliv']['own'] = array_values(array_unique($GM['deliv']['own']));
+    $GM['deliv']['tk'] = array_values($GM['deliv']['tk']);
+}
+
 /* ---------- веб-формы Аспро текущего сайта ---------- */
 if (Loader::includeModule('form')) {
     foreach (['question', 'callback', 'feedback'] as $k) {
