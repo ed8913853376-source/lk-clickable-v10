@@ -264,5 +264,8 @@ body:has(.gmx) .header__inner{position:relative!important}
 .gmx .gmx-service-text{overflow:hidden}
 @media (max-width:1068px){.gmx{--gmx-tile-h:clamp(520px,70vw,720px)}.gmx .gmx-service{height:auto}.gmx .gmx-service img{height:clamp(300px,50vw,480px)}}
 @media (max-width:734px){.gmx{--gmx-tile-h:clamp(480px,135vw,640px)}}
+/* v41.16: «Касса под ключ» — той же высоты, что «Смарт-терминалы» */
+.gmx .gmx-feature{height:var(--gmx-tile-h)}
+@media (max-width:1068px){.gmx .gmx-feature{height:auto}}
 /* шрифт верхнего меню — как на макете (только на странице с этой главной) */
 body:has(.gmx) .header__top-part :is(a,span,div,button){font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif}
