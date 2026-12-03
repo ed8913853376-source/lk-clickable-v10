@@ -155,7 +155,7 @@ if (!function_exists('gmcE')) {
     function gmcSticky(array $G)
     {
         $ph = gmcPhotos($G);
-        return '<div class="gmc-sticky" data-gmc-sticky><div class="gmc-sticky__in">'
+        return '<div class="gmc gmc-sticky" data-gmc-sticky><div class="gmc-sticky__in">'
             . '<div class="gmc-sticky__ph">' . (!empty($ph[0]) ? '<img src="' . gmcE($ph[0]['thumb']) . '" alt="">' : '') . '</div>'
             . '<div class="gmc-sticky__t">' . gmcE($G['name']) . '</div>'
             . '<div class="gmc-sticky__p" data-gmc-price></div>'

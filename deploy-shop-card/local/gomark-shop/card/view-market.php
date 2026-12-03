@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 require_once __DIR__ . '/parts.php';
 $G = $arResult['GM'];
-$keys = array_slice($G['props'], 0, 6);
+$keys = array_slice(array_values(array_filter($G['props'], static function ($p) { return mb_strlen($p['v']) <= 40; })), 0, 6);
 $photos = gmcPhotos($G);
 $o = $G['offers'][$G['def']] ?? ['price' => 0, 'base' => 0, 'avail' => false, 'id' => 0];
 $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] / $o['base'] * 100) : 0;
@@ -123,7 +123,7 @@ $disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round(100 - $o['price'] 
         </aside>
     </div>
 
-    <div class="ym-bar" data-gmc-sticky>
+    <div class="gmc ym-bar" data-gmc-sticky>
         <div class="ym-bar__in">
             <span class="ym-bar__ph"><?php if (!empty($photos[0])): ?><img src="<?= gmcE($photos[0]['thumb']) ?>" alt=""><?php endif; ?></span>
             <span class="ym-bar__t"><?= gmcE($G['name']) ?></span>
