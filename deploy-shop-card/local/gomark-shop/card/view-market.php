@@ -17,8 +17,9 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
     return '<button type="button" class="js-item-action ' . $cls . '" data-action="favorite" data-id="' . (int)$o['id'] . '" data-gmc-offer-attr title="В избранное" data-title="В избранное" data-title_added="В избранном" data-notice="1">' . $heart . ($withText ? '<span>В избранное</span>' : '') . '</button>';
 };
 ?>
-<div class="gmc gmc--m" data-gmc>
+<div class="gmc gmc--m js-popup-block" data-gmc>
     <?= gmcJson($G) ?>
+    <?= gmcItemData($G) ?>
     <div class="ym">
         <div class="ym-main">
             <div class="ym-top">
@@ -198,7 +199,8 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
         </div>
     <?php endif; ?>
 
-    <div class="gmc ym-bar" data-gmc-sticky>
+    <div class="gmc ym-bar js-popup-block" data-gmc-sticky>
+        <?= gmcItemData($G) ?>
         <div class="ym-bar__in">
             <span class="ym-bar__ph"><?php if (!empty($photos[0])): ?><img src="<?= gmcE($photos[0]['thumb']) ?>" alt=""><?php endif; ?></span>
             <span class="ym-bar__t"><?= gmcE($G['name']) ?><small><?= $o['avail'] ? 'В наличии' : 'Под заказ' ?><?= $G['article'] ? ' · Арт. ' . gmcE($G['article']) : '' ?></small></span>

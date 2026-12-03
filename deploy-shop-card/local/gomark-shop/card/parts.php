@@ -23,8 +23,16 @@ if (!function_exists('gmcE')) {
             'def' => $G['def'],
             'basketUrl' => SITE_DIR . 'basket/',
             'addUrl' => SITE_DIR . 'ajax/gm-basket-add.php',
+            'offerIblock' => (int)($G['offerIblock'] ?? 0),
         ];
         return '<script type="application/json" data-gmc-json>' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
+    }
+
+    function gmcItemData(array $G)
+    {
+        $o = $G['offers'][$G['def']] ?? ['id' => 0];
+        $item = ['IBLOCK_ID' => (int)($G['offerIblock'] ?? 0), 'ID' => (int)$o['id'], 'NAME' => $G['name']];
+        return '<div hidden data-gmc-item data-item="' . htmlspecialcharsbx(json_encode($item, JSON_UNESCAPED_UNICODE)) . '"></div>';
     }
 
     function gmcPhotos(array $G)

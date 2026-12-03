@@ -32,7 +32,17 @@
         b.disabled = !(cur.price > 0);
       });
       root.querySelectorAll('[data-gmc-ocb]').forEach(function (b) { b.setAttribute('data-id', cur.id); });
-      document.querySelectorAll('[data-gmc-offer-attr]').forEach(function (b) { if (b.getAttribute('data-id') != cur.id) { b.setAttribute('data-id', cur.id); b.classList.remove('active'); } });
+      document.querySelectorAll('[data-gmc-item]').forEach(function (el) {
+        var it = { IBLOCK_ID: data.offerIblock || 0, ID: cur.id };
+        try { var old = JSON.parse(el.getAttribute('data-item')); it.NAME = old.NAME; } catch (e) {}
+        el.setAttribute('data-item', JSON.stringify(it)); if (window.jQuery) jQuery(el).data('item', it);
+      });
+      document.querySelectorAll('[data-gmc-offer-attr]').forEach(function (b) {
+        if (b.getAttribute('data-id') != cur.id) {
+          b.setAttribute('data-id', cur.id); b.classList.remove('active'); delete b.itemAction;
+          try { if (window.JItemAction && window.arAsproCounters) { var key = b.getAttribute('data-action') === 'compare' ? 'COMPARE' : 'FAVORITE'; var c = arAsproCounters[key]; if (c && c.ITEMS && Object.values(c.ITEMS).map(String).indexOf(String(cur.id)) >= 0) b.classList.add('active'); } } catch (e) {}
+        }
+      });
       root.dispatchEvent(new CustomEvent('gmc:offer', { detail: cur }));
       root.querySelectorAll('[data-gmc-prop]').forEach(function (row) {
         var c = row.getAttribute('data-gmc-prop');

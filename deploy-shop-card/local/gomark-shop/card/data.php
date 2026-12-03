@@ -199,13 +199,24 @@ if (count($offers) > 1) {
     unset($o);
 }
 /* подпись предложения и картинки для плиток вариантов */
+$shortName = static function ($name) {
+    if (preg_match('/\(([^)]+)\)/u', $name, $m)) {
+        return $m[1];
+    }
+    if (preg_match('/накопител/iu', $name)) {
+        return 'ФН';
+    }
+    return $name;
+};
 foreach ($offers as &$o) {
     $parts = [];
+    $first = true;
     foreach ($tree as $c => $t) {
         $v = $o['pv'][$c] ?? '';
-        $parts[] = ($v === 'Без') ? ('без ' . mb_strtolower(preg_replace('/\s*\(.*\)$/u', '', $t['name']))) : $v;
+        $parts[] = ($first && $v !== 'Без') ? $v : ($shortName($t['name']) . ': ' . ($v === 'Без' ? 'без' : $v));
+        $first = false;
     }
-    $o['label'] = $parts ? implode(', ', $parts) : '';
+    $o['label'] = $parts ? implode(' · ', $parts) : '';
     $o['thumb'] = $o['thumb'] ?? '';
 }
 unset($o);
@@ -224,6 +235,7 @@ foreach ($tree as $c => &$t) {
 unset($t);
 $GM['tree'] = $tree;
 $GM['offers'] = $offers;
+$GM['offerIblock'] = ($sku && count($offers) && $offers[0]['id'] !== $ID) ? (int)$sku['IBLOCK_ID'] : $IB;
 
 /* предложение по умолчанию: из OID, иначе первое в наличии с ценой, иначе первое с ценой */
 $def = 0;
