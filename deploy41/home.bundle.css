@@ -961,9 +961,13 @@
 .gm-home .g4 #one-c{background:transparent;column-gap:8px}
 .gm-home .g4 #one-c>.g4-onec-main, .gm-home .g4 #one-c>.g4-onec-list{background:#f4f4f4;border:0}
 .gm-home .g4 #cloud-order{background:#f4f4f4;border:0}
-.gm-home .g4 #cloud-order .g4-sum{background:#fff;border:0}
-.gm-home .g4 #cloud-order .g4-opt{background:#fff}
 @media (min-width:1069px){.gm-home .gm-about-hero{column-gap:8px}}
+.gm-home .g4 .g4-band{background:#f4f4f4;padding:8px;display:flex;flex-direction:column;gap:8px}
+.gm-home .g4 .g4-band .g4-card{background:#fff}
+.gm-home .g4 #cloud-order .g4-calc{background:#fff;padding:32px}
+.gm-home .g4 #cloud-order .g4-sum{border:0}
+.gm-home .g4 #supplies{background:#fff}
+@media (max-width:734px){.gm-home .g4 #cloud-order .g4-calc{padding:16px}}
 /* ---- поправки для шаблона Аспро ---- */
 /* отступ и полоса под статическую шапку v38 на сайте не нужны: шапка своя */
 .gm-home{--gm-nav-height:0px;padding-top:0;scroll-padding-top:0}
