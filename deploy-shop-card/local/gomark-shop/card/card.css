@@ -10,6 +10,9 @@
 .gmc .gmc-h2--mt{margin-top:40px}
 .gmc-sec{margin-top:56px}
 
+/* заголовок страницы Аспро не дублируем — H1 выводит карточка */
+body:has(.gmc) .page-top .topic__heading{display:none!important}
+
 /* фото */
 .gmc-photo{position:relative;background:var(--bg2);border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .gmc-main{width:82%;height:82%;object-fit:contain;mix-blend-mode:multiply}

@@ -24,7 +24,7 @@ $gmImg = static function ($f, $w = 1000, $h = 1000) {
 };
 
 $GM = [
-    'name' => (string)$arResult['NAME'],
+    'name' => (string)($arResult['~NAME'] ?? $arResult['NAME']),
     'article' => '',
     'brand' => '',
     'warranty' => '',
@@ -137,7 +137,8 @@ if ($sku) {
         $f = $ob->GetFields();
         $o = ['id' => (int)$f['ID'], 'pv' => [], 'img' => ''];
         foreach ($ob->GetProperties() as $c => $p) {
-            if ($p['PROPERTY_TYPE'] === 'L' && $p['MULTIPLE'] === 'N' && $p['VALUE'] !== '' && $p['VALUE'] !== null && $p['VALUE'] !== false) {
+            $isService = in_array($c, ['OSTATOK', 'CML2_LINK'], true) || strpos($c, 'STORES') === 0 || strpos($c, 'CML2_') === 0;
+            if (!$isService && $p['PROPERTY_TYPE'] === 'L' && $p['MULTIPLE'] === 'N' && $p['VALUE'] !== '' && $p['VALUE'] !== null && $p['VALUE'] !== false) {
                 $o['pv'][$c] = (string)$p['VALUE'];
                 $treeNames[$c] = (string)$p['NAME'];
             }
@@ -245,12 +246,12 @@ $secId = (int)$arResult['IBLOCK_SECTION_ID'];
 if ($secId) {
     $s = CIBlockSection::GetList([], ['ID' => $secId, 'IBLOCK_ID' => $IB], false, ['ID', 'NAME', 'SECTION_PAGE_URL', 'IBLOCK_SECTION_ID'])->GetNext();
     if ($s) {
-        $GM['section'] = ['name' => $s['NAME'], 'url' => $s['SECTION_PAGE_URL']];
+        $GM['section'] = ['name' => $s['~NAME'], 'url' => $s['~SECTION_PAGE_URL']];
         $parent = (int)$s['IBLOCK_SECTION_ID'];
         $tr = CIBlockSection::GetList(['SORT' => 'ASC', 'NAME' => 'ASC'], ['IBLOCK_ID' => $IB, 'ACTIVE' => 'Y', 'GLOBAL_ACTIVE' => 'Y', 'SECTION_ID' => $parent ?: false, 'CNT_ACTIVE' => 'Y'], true, ['ID', 'NAME', 'SECTION_PAGE_URL']);
         while ($t = $tr->GetNext()) {
             if ((int)$t['ID'] !== $secId && (int)$t['ELEMENT_CNT'] > 0) {
-                $GM['tags'][] = ['name' => $t['NAME'], 'url' => $t['SECTION_PAGE_URL']];
+                $GM['tags'][] = ['name' => $t['~NAME'], 'url' => $t['~SECTION_PAGE_URL']];
             }
         }
     }
@@ -263,8 +264,8 @@ if ($secId) {
     );
     while ($e = $r->GetNext()) {
         $GM['rail'][] = [
-            'name' => $e['NAME'],
-            'url' => $e['DETAIL_PAGE_URL'],
+            'name' => $e['~NAME'],
+            'url' => $e['~DETAIL_PAGE_URL'],
             'img' => $gmImg($e['PREVIEW_PICTURE'] ?: $e['DETAIL_PICTURE'], 400, 400),
             'price' => (float)$e['PROPERTY_MINIMUM_PRICE_VALUE'],
         ];
