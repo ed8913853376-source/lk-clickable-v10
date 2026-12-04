@@ -6,7 +6,6 @@
 .gmh-bal svg{flex:none;opacity:.7}
 .gmh-bal b{font-weight:600}
 .theme-dark .gmh-bal,[data-theme=dark] .gmh-bal{background:rgba(255,255,255,.1);color:#fff!important}
-/* баланс крупнее (04.12) */
-.gmh-bal{height:32px;padding:0 14px;border-radius:16px;font-size:15px;gap:8px}
-.gmh-bal b{font-size:16px;font-weight:700}
+/* плашка баланса крупнее, шрифт прежний 13 px (04.12) */
+.gmh-bal{height:32px;padding:0 14px;border-radius:16px;gap:8px}
 .gmh-bal svg{width:17px;height:17px}
