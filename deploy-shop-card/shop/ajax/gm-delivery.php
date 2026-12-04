@@ -143,7 +143,28 @@ if ($action === 'calc') {
         ];
     }
     usort($list, static function ($a, $b) { return $a['price'] <=> $b['price']; });
-    $res = ['ok' => true, 'items' => array_slice($list, 0, 8), 'total' => count($list)];
+    /* свои способы магазина (самовывоз, курьер) — если разрешены для этого города */
+    $own = [];
+    $locCode = (string)(\Bitrix\Sale\Location\LocationTable::getById($loc)->fetch()['CODE'] ?? '');
+    $sv = \Bitrix\Sale\Delivery\Services\Table::getList(['filter' => ['=ACTIVE' => 'Y', '=CLASS_NAME' => '\\Bitrix\\Sale\\Delivery\\Services\\Configurable'], 'select' => ['ID', 'NAME', 'CONFIG']]);
+    while ($locCode !== '' && ($x = $sv->fetch())) {
+        $rs = \Bitrix\Sale\Internals\ServiceRestrictionTable::getList(['filter' => ['=SERVICE_ID' => $x['ID']]]);
+        $okSite = false; $okLoc = true;
+        while ($rr = $rs->fetch()) {
+            if (strpos($rr['CLASS_NAME'], 'BySite') !== false) {
+                $okSite = in_array(SITE_ID, (array)($rr['PARAMS']['SITE_ID'] ?? []), true);
+            }
+            if (strpos($rr['CLASS_NAME'], 'ByLocation') !== false) {
+                $okLoc = \Bitrix\Sale\Delivery\Restrictions\ByLocation::check($locCode, (array)$rr['PARAMS'], (int)$x['ID']);
+            }
+        }
+        if ($okSite && $okLoc) {
+            $own[] = ['company' => 'GoMark', 'name' => (string)$x['NAME'], 'price' => (float)($x['CONFIG']['MAIN']['PRICE'] ?? 0), 'day' => '', 'office' => false, 'own' => true];
+        }
+    }
+    usort($own, static function ($a, $b) { return $a['price'] <=> $b['price']; });
+    $list = array_merge($own, $list);
+    $res = ['ok' => true, 'items' => array_slice($list, 0, 8 + count($own)), 'total' => count($list)];
     if (!$list) {
         $res = ['ok' => false, 'error' => 'В этот город автоматический расчёт недоступен — уточним у менеджера'];
     }
