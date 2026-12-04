@@ -503,3 +503,9 @@ body.gmc-scrolled .header__top-part{background:#fff!important;box-shadow:0 -60px
 /* липкая панель ниже окон Aspro (затемнение 2999, окно 3000) и мобильного меню (3002) */
 .ym-bar,.gmc-sticky.ym-bar,.ym-bar.is-on{z-index:2990!important}
 @media (max-width:767px){.ym-bar,.ym-bar.is-on{z-index:2990!important}}
+
+/* шапка на карточке плотнее, как на Маркете: строка поиска 68px, строка разделов 36px, меньше отступ у хлебных крошек */
+body:has(.gmc--m) .header__main-part{height:68px!important}
+body:has(.gmc--m) .header__main-part>.maxwidth-theme,body:has(.gmc--m) .header__main-part>.maxwidth-theme>.line-block,body:has(.gmc--m) .header__main-part .header__search>.line-block,body:has(.gmc--m) .header__main-part .header__burger,body:has(.gmc--m) .header__main-part .mega-menu,body:has(.gmc--m) .header__main-part .catalog_icons_,body:has(.gmc--m) .header__main-part .header-menu__wrapper,body:has(.gmc--m) .header__main-part .header-menu__item--first{height:68px!important;max-height:68px}
+body:has(.gmc--m) .header__bottom-part{height:36px!important;padding:0!important}
+body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
