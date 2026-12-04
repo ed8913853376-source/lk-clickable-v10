@@ -145,7 +145,9 @@ if ($action === 'calc') {
     usort($list, static function ($a, $b) { return $a['price'] <=> $b['price']; });
     /* свои способы магазина (самовывоз, курьер) — если разрешены для этого города */
     $own = [];
-    $locCode = (string)(\Bitrix\Sale\Location\LocationTable::getById($loc)->fetch()['CODE'] ?? '');
+    /* самовывоз и курьер GoMark — только Томск (в настройках службы они сейчас разрешены на всю Россию) */
+    $locRow = \Bitrix\Sale\Location\LocationTable::getList(['filter' => ['=ID' => $loc, '=NAME.LANGUAGE_ID' => 'ru'], 'select' => ['CODE', 'LNAME' => 'NAME.NAME']])->fetch();
+    $locCode = ($locRow && mb_strtolower(trim($locRow['LNAME'])) === 'томск') ? (string)$locRow['CODE'] : '';
     $sv = \Bitrix\Sale\Delivery\Services\Table::getList(['filter' => ['=ACTIVE' => 'Y', '=CLASS_NAME' => '\\Bitrix\\Sale\\Delivery\\Services\\Configurable'], 'select' => ['ID', 'NAME', 'CONFIG']]);
     while ($locCode !== '' && ($x = $sv->fetch())) {
         $rs = \Bitrix\Sale\Internals\ServiceRestrictionTable::getList(['filter' => ['=SERVICE_ID' => $x['ID']]]);
@@ -159,7 +161,7 @@ if ($action === 'calc') {
             }
         }
         if ($okSite && $okLoc) {
-            $own[] = ['company' => 'GoMark', 'name' => (string)$x['NAME'], 'price' => (float)($x['CONFIG']['MAIN']['PRICE'] ?? 0), 'day' => '', 'office' => false, 'own' => true];
+            $own[] = ['company' => 'GoMark', 'name' => (string)$x['NAME'] . (mb_stripos($x['NAME'], 'самовывоз') !== false ? ' — Томск' : ' по Томску'), 'price' => (float)($x['CONFIG']['MAIN']['PRICE'] ?? 0), 'day' => '', 'office' => false, 'own' => true];
         }
     }
     usort($own, static function ($a, $b) { return $a['price'] <=> $b['price']; });
