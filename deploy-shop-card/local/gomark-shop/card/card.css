@@ -466,3 +466,9 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
   .ym-bar .ym-btn{font-size:14px!important;padding:0 8px!important}
   .gmc--m .ym-h1{font-size:17px;line-height:22px}
 }
+@media (max-width:767px){
+  .gmc--m .ym-badges{order:2;margin:16px 0 0}
+  .gmc--m .ym-h1{order:2;margin-top:8px}
+  .gmc--m .ym-variants{order:5;margin:20px 0 0}
+  .gmc--m .ym-variants .gmc-tree{margin:0}
+}
