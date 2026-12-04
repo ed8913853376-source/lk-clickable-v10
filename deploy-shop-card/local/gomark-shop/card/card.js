@@ -369,17 +369,25 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ym-write]'); if (!b) return;
-    var sb = document.querySelector('.btn-reviews--main');
-    if (!sb) return; /* нет Сотбита — откроется обычная форма отзыва */
+    var sb = document.querySelector('.btn-reviews--main'), modal = document.getElementById('review_add__modal');
+    if (!sb && !modal) return; /* нет Сотбита — откроется обычная форма отзыва */
     e.preventDefault(); e.stopImmediatePropagation();
     var A = window.SA_ReviewsAdd;
+    if (A && A.canAddReview === false && A.isAuthUser !== 'Y') { A.canAddReviewError = 'Войдите в аккаунт, чтобы оставить отзыв'; }
     if (A && A.canAddReview === false) { /* правила Сотбита не дают оставить отзыв — показываем причину */
       var n = document.createElement('div'); n.textContent = A.canAddReviewError || 'Сейчас нельзя оставить отзыв';
       n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,520px);text-align:center;background:#161616;color:#fff;padding:12px 18px;border-radius:12px;z-index:3300;font-size:14px;line-height:19px';
       document.body.appendChild(n); setTimeout(function () { n.remove(); }, 4000);
       return;
     }
-    sb.click();
+    /* открываем окно Сотбита сами — так же, как его кнопка «Написать отзыв» */
+    var S = window.BX && BX.Sotbit && BX.Sotbit.Reviews;
+    if (modal && S && S.showElement) {
+      var q = modal.querySelector('.content__reviews__item__body--quote'); if (q) q.classList.add('display-none-important');
+      var iq = modal.querySelector('input[name="ID_QUOTE"]'); if (iq) iq.value = '';
+      var go = function () { S.showElement(modal); if (S.fixBodyScroll) S.fixBodyScroll(); };
+      if (!window.SimpleBar && BX.loadExt) BX.loadExt('sotbit.b2c.simplebar').then(go, go); else go();
+    } else if (sb) { sb.click(); }
   }, true);
   /* копирование артикула */
   document.addEventListener('click', function (e) {
