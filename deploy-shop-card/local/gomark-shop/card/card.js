@@ -140,8 +140,8 @@
         document.body.classList.toggle('gmc-bar-on', on && window.innerWidth >= 768);
       };
       var raf = 0, follow = function () { tick(); if (Date.now() < followUntil) raf = requestAnimationFrame(follow); else raf = 0; }, followUntil = 0;
-      var onScroll = function () { followUntil = Date.now() + 600; if (!raf) raf = requestAnimationFrame(follow); };
-      window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); tick();
+      var onScroll = function () { tick(); document.body.classList.toggle('gmc-scrolled', window.scrollY > 4); followUntil = Date.now() + 600; if (!raf) raf = requestAnimationFrame(follow); };
+      window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); window.addEventListener('load', onScroll); setTimeout(onScroll, 400); onScroll();
       root.__gmcTopOffset = function () { return Math.max(headerBottom(), 72) + sticky.offsetHeight + 24; };
       // цена/кнопки полосы обновляются вместе с карточкой
       var origPaint = paint; paint = function () { origPaint(); var p = sticky.querySelector('[data-gmc-price]'); if (p && cur) p.textContent = cur.price > 0 ? money(cur.price) : 'Цена по запросу';
