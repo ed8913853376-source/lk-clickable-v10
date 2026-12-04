@@ -111,6 +111,8 @@ while ($p = $pr->Fetch()) {
         $props[$code] = ['n' => trim((string)$p['NAME']), 'v' => $v];
     }
 }
+/* служебные количества («В наличии 1000») в характеристики не выводим */
+$props = array_filter($props, static function ($p) { return !preg_match('/^(в наличии|наличие|остаток)$/iu', trim((string)$p['n'])); });
 $GM['props'] = array_values($props);
 
 /* ---------- торговые предложения ---------- */

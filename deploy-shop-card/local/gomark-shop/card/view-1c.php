@@ -12,8 +12,9 @@ require __DIR__ . '/lic-rows.php';
 $photos = gmcPhotos($G);
 $o = $G['offers'][$G['def']] ?? ['price' => 0, 'base' => 0, 'avail' => false, 'id' => 0];
 $rt = $G['rating'] ?? ['value' => 0, 'count' => 0];
-$passport = array_slice($G['props'], 0, 4);
-$suit = array_slice($G['props'], 4, 3);
+$cleanProps = array_values(array_filter($G['props'], static function ($p) { return !preg_match('/^(в наличии|наличие|остаток)/iu', $p['n']); }));
+$passport = array_slice($cleanProps, 0, 4);
+$suit = array_slice($cleanProps, 4, 3);
 $chev = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 $q = static function ($text, $cls, $msg) use ($G) { return gmcFormBtn($G, $text, $cls, 'question', $msg); };
 ?>

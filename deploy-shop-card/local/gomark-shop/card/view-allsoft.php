@@ -87,7 +87,7 @@ $heart = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="cu
                 </div>
                 <div class="as-body">
                     <div class="as-intro">
-                        <?php if ($G['short']): ?><p><?= gmcE($G['short']) ?></p><?php endif; ?>
+                        <?php if ($G['short'] !== '' && mb_strtolower(trim($G['short'])) !== mb_strtolower(trim($G['name']))): ?><p><?= gmcE($G['short']) ?></p><?php endif; ?>
                         <?php if ($G['desc']): ?><button type="button" class="as-btn-grey" data-as-go-desc>Перейти к описанию</button><?php endif; ?>
                     </div>
                     <div class="as-price" data-gmc-buy>

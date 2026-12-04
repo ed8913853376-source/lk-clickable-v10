@@ -96,10 +96,10 @@ $sep = '<span class="hw-sep">|</span>';
                             <?php endforeach; ?>
                         </div>
                     <?php else: ?>
-                        <?php foreach ($t['values'] as $v): $pf = $priceFor($code, $v); ?>
+                        <?php $abbr = preg_match('/\(([^()]+)\)\s*$/u', $t['name'], $mm) ? $mm[1] : ''; ?>
+                        <?php foreach ($t['values'] as $v): ?>
                             <button type="button" class="hw-item<?= $v === $cur ? ' is-on' : '' ?>" data-gmc-val="<?= gmcE($v) ?>">
-                                <span><?= gmcE($v === 'Без' ? 'Без ' . mb_strtolower(preg_replace('/\s*\(.*\)$/u', '', $t['name'])) : $v) ?></span>
-                                <?php if ($pf > 0): ?><em><?= gmcMoney($pf) ?></em><?php endif; ?>
+                                <span><?= gmcE($v === 'Без' ? ($abbr !== '' ? 'Без ' . $abbr : 'Не нужно') : $v) ?></span>
                             </button>
                         <?php endforeach; ?>
                     <?php endif; ?>

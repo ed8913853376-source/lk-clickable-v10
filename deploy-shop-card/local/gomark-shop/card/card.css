@@ -962,3 +962,5 @@ body.gmc-lic-page .ym-bar [data-gmc-add] .ym-bar__btxt{display:inline!important;
   .gmc--hw{padding-bottom:140px}
   .gmc--hw .hw-tabs{top:56px;gap:24px}
 }
+.gmc--as .as-awards li::before,.gmc--as .as-awards li::after{display:none!important;content:none!important}
+.gmc--as .as-row__sum{min-width:200px}.gmc--as .as-row__sum span{white-space:nowrap}
