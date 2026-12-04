@@ -14,3 +14,18 @@
 .gmh-bal:hover{background:rgba(0,0,0,.09)}
 .gmh-bal svg{flex:none;opacity:.7}
 .gmh-bal b{font-weight:600}
+
+/* переключатель светлой/тёмной темы в шапке магазина не нужен */
+.header__top-part .line-block__item:has(.theme-selector),.header .line-block__item:has(> .theme-selector),.header .theme-selector{display:none!important}
+/* плашка магазина ярче: градиент, белый текст, блик */
+.gmh-rate{position:relative;overflow:hidden;height:48px;padding:0 8px 0 6px;gap:10px;border-radius:14px;background:linear-gradient(120deg,#ff5a1f 0%,#ff2f6d 55%,#b83cff 100%)!important;color:#fff!important;box-shadow:0 6px 18px rgba(255,64,90,.28);transition:transform .15s,box-shadow .15s}
+.gmh-rate:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(255,64,90,.38)}
+.gmh-rate::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:gmhShine 4.5s ease-in-out infinite}
+@keyframes gmhShine{0%,70%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.gmh-rate::after{animation:none;display:none}}
+.gmh-rate__star{width:36px;height:36px;background:#fff;color:#ff7a00;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.gmh-rate__t b{font-size:15px;font-weight:700;color:#fff}
+.gmh-rate__t small{color:rgba(255,255,255,.88)}
+.gmh-rate__go{margin-left:4px;height:32px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.gmh-rate:hover .gmh-rate__go{background:rgba(255,255,255,.32)}
+@media (max-width:1299px){.gmh-rate__go{display:none}}

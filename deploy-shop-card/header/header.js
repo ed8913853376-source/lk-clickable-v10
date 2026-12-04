@@ -8,7 +8,7 @@
       if (host.parentNode.querySelector('.gmh-rate')) return;
       var item = document.createElement('div'); item.className = 'line-block__item gmh-rate-item';
       var sub = d.orders > 0 ? d.orders + ' ' + plural(d.orders, 'заказ', 'заказа', 'заказов') + ' · оцените магазин' : 'Оцените магазин';
-      item.innerHTML = '<button type="button" class="gmh-rate animate-load" data-event="jqm" data-param-id="17" data-name="feedback" title="Оставить отзыв о магазине"><span class="gmh-rate__star" aria-hidden="true">★</span><span class="gmh-rate__t"><b>GoMark</b><small>' + sub + '</small></span></button>';
+      item.innerHTML = '<button type="button" class="gmh-rate animate-load" data-event="jqm" data-param-id="17" data-name="feedback" title="Оставить отзыв о магазине"><span class="gmh-rate__star" aria-hidden="true">★</span><span class="gmh-rate__t"><b>GoMark</b><small>' + sub + '</small></span><span class="gmh-rate__go">Отзыв →</span></button>';
       host.parentNode.insertBefore(item, host);
     });
     /* баланс лицевого счёта — только для вошедших */
