@@ -472,3 +472,7 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
   .gmc--m .ym-variants{order:5;margin:20px 0 0}
   .gmc--m .ym-variants .gmc-tree{margin:0}
 }
+@media (max-width:767px){
+  .gmc--m .ym-variants{order:4;margin:4px 0 18px}
+  .gmc--m .ym-aside{order:5}
+}
