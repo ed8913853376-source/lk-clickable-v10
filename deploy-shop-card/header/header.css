@@ -1,0 +1,16 @@
+/* GOMARK SHOP: шапка магазина. Колокольчик, кабинет и корзина есть в верхней строке — во второй строке их убираем */
+.header__main-part .gm-bell-host,
+.header__main-part .line-block__item:has(> .header-cart){display:none!important}
+/* рейтинг магазина на освободившемся месте */
+.gmh-rate{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 10px;border-radius:12px;background:#f5f5f5;color:#161616!important;text-decoration:none!important;cursor:pointer;border:0;font:inherit;white-space:nowrap}
+.gmh-rate:hover{background:#ececec}
+.gmh-rate__star{width:28px;height:28px;border-radius:50%;background:#ffb800;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+.gmh-rate__t{display:flex;flex-direction:column;line-height:16px;text-align:left}
+.gmh-rate__t b{font-size:14px;font-weight:500}
+.gmh-rate__t small{font-size:12px;color:rgba(22,22,22,.55)}
+@media (max-width:1199px){.gmh-rate__t small{display:none}}
+/* баланс лицевого счёта в верхней строке */
+.gmh-bal{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:rgba(0,0,0,.05);font-size:13px;line-height:1;color:#161616!important;text-decoration:none!important;white-space:nowrap}
+.gmh-bal:hover{background:rgba(0,0,0,.09)}
+.gmh-bal svg{flex:none;opacity:.7}
+.gmh-bal b{font-weight:600}

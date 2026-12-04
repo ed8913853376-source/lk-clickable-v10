@@ -192,6 +192,13 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                     <a class="ym-login__btn" href="<?= SITE_DIR ?>auth/?backurl=<?= urlencode($GLOBALS['APPLICATION']->GetCurPage()) ?>">Войти</a>
                 </div>
             <?php endif; ?>
+            <?php if (!empty($G['forms']['feedback'])): ?>
+                <button type="button" class="ym-bonus animate-load" data-event="jqm" data-param-id="<?= (int)$G['forms']['feedback'] ?>" data-name="feedback">
+                    <span class="ym-bonus__v">500<i aria-hidden="true">Б</i></span>
+                    <span class="ym-bonus__t"><b>Баллы за отзыв</b><small>После покупки — начислим после проверки отзыва</small></span>
+                    <span class="ym-bonus__go" aria-hidden="true">›</span>
+                </button>
+            <?php endif; ?>
             <div class="ym-tile">
                 <div class="ym-tile__h">Доставка и подключение</div>
                 <ul class="ym-deliv">
