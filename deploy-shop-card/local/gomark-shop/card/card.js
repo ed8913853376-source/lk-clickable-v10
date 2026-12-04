@@ -610,7 +610,11 @@
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) sug.hidden = true; });
     root.addEventListener('gmc:offer', function () { if (city) calc(); });
     var saved = null; try { saved = JSON.parse(localStorage.getItem('gmDlCity') || 'null'); } catch (e) {}
-    if (saved && saved.id) setCity(saved, false); else form.hidden = false; /* города ещё нет — сразу показываем поле ввода */
+    if (saved && saved.id) setCity(saved, false);
+    else {
+      /* города ещё нет — определяем по IP; не получилось — показываем поле ввода */
+      post({ action: 'geo' }).then(function (j) { if (j && j.ok && j.city && !city) setCity(j.city, false); else if (!city) form.hidden = false; }).catch(function () { if (!city) form.hidden = false; });
+    }
   }
 
   function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); initLicense(r); initHw(r); initAs(r); initDeliv(r); }); keepGmcard(); }

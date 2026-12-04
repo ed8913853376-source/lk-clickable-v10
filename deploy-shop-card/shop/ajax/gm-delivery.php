@@ -44,6 +44,44 @@ if ($action === 'city') {
     $out(['ok' => true, 'items' => $items]);
 }
 
+/* город покупателя по IP (служба геолокации Битрикса, SypexGeo) → местоположение магазина */
+if ($action === 'geo') {
+    $ip = \Bitrix\Main\Service\GeoIp\Manager::getRealIp();
+    $res = $ip ? \Bitrix\Main\Service\GeoIp\Manager::getDataResult($ip, 'ru') : null;
+    if (!$res || !$res->isSuccess()) {
+        $out(['ok' => false]);
+    }
+    $g = $res->getGeoData();
+    $cityName = trim((string)$g->cityName);
+    if ($cityName === '') {
+        $out(['ok' => false]);
+    }
+    $best = null;
+    $q = \Bitrix\Sale\Location\LocationTable::getList([
+        'filter' => ['=NAME.LANGUAGE_ID' => 'ru', '=NAME.NAME' => $cityName, '=TYPE.CODE' => ['CITY', 'VILLAGE']],
+        'select' => ['ID', 'LNAME' => 'NAME.NAME', 'LEFT_MARGIN', 'RIGHT_MARGIN'],
+        'order' => ['TYPE.SORT' => 'ASC', 'SORT' => 'ASC'],
+        'limit' => 10,
+    ]);
+    while ($x = $q->fetch()) {
+        $reg = \Bitrix\Sale\Location\LocationTable::getList([
+            'filter' => ['<LEFT_MARGIN' => $x['LEFT_MARGIN'], '>RIGHT_MARGIN' => $x['RIGHT_MARGIN'], '=NAME.LANGUAGE_ID' => 'ru', '=TYPE.CODE' => 'REGION'],
+            'select' => ['RNAME' => 'NAME.NAME'],
+            'limit' => 1,
+        ])->fetch();
+        $item = ['id' => (int)$x['ID'], 'name' => (string)$x['LNAME'], 'region' => $reg ? (string)$reg['RNAME'] : '', 'auto' => true];
+        if ($best === null) {
+            $best = $item;
+        }
+        /* одноимённые города — берём тот, что в регионе из геолокации */
+        if ($g->regionName && $item['region'] !== '' && mb_stripos($item['region'], preg_replace('/\s*(область|край|республика)\s*/iu', '', (string)$g->regionName)) !== false) {
+            $best = $item;
+            break;
+        }
+    }
+    $out($best ? ['ok' => true, 'city' => $best] : ['ok' => false]);
+}
+
 if ($action === 'calc') {
     $id = (int)($_POST['id'] ?? 0);
     $loc = (int)($_POST['loc'] ?? 0);
