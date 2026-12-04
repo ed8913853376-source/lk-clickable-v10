@@ -59,5 +59,3 @@ $specsShort = $specsShort ?? 10;
                     </div>
                 </div>
             </section>
-        </div>
-
