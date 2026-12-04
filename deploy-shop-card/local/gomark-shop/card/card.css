@@ -421,3 +421,5 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
 .gmc--m .ym-act.active[data-action="compare"] .ym-ico circle{fill:rgba(15,98,254,.12)}
 .ym-bar__fav .ym-ico{width:22px;height:22px}
 @media (max-width:1279px){.gmc--m .ym-acts{gap:18px}}
+.gmc--m .ym-acts{gap:20px;flex-wrap:nowrap;white-space:nowrap}
+.gmc--m .ym-act{font-size:14px;white-space:nowrap;flex:none}
