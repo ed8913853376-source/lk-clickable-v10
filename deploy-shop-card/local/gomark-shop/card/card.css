@@ -597,3 +597,20 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
 @media (max-width:767px){.gmc--m .rv-sum{grid-template-columns:1fr;gap:14px;padding:16px}.gmc--m .rv-sum__big{flex-direction:row;align-items:center;gap:10px}.gmc--m .rv-sum__big b{font-size:32px}}
 
 #review_add__modal{z-index:3200!important}
+
+/* окно «Отзыв о товаре» (Сотбит) — в стиле карточки: шрифт, синий цвет, скругления */
+#review_add__modal,#review_add__modal *{font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif!important}
+#review_add__modal .review_add__modal_content{border-radius:24px!important;color:#161616}
+#review_add__modal .review_add__title{font-size:24px!important;font-weight:600!important;color:#161616!important}
+#review_add__modal .product__name{font-size:15px;line-height:20px}
+#review_add__modal .review_add__star-icon path,#review_add__modal .review_add__star svg path{fill:#ffb800!important;stroke:#ffb800!important}
+#review_add__modal .input-text-reviews,#review_add__modal textarea,#review_add__modal input[type=text]{border-radius:12px!important;border:1px solid rgba(22,22,22,.14)!important;font-size:15px!important;background:#fff}
+#review_add__modal .input-text-reviews:focus,#review_add__modal textarea:focus{border-color:#0f62fe!important;outline:0;box-shadow:0 0 0 3px rgba(15,98,254,.12)}
+#review_add__modal .dropzone{border-radius:16px!important;border:1px dashed rgba(22,22,22,.25)!important;background:#f4f4f4!important}
+#review_add__modal .review_add__link,#review_add__modal a{color:#0f62fe!important}
+#review_add__modal .gray-text{color:rgba(22,22,22,.55)!important}
+#review_add__modal .review_add__footer-submit,#review_add__modal .btn-reviews--main{background:#0f62fe!important;border-radius:12px!important;height:52px!important;font-size:16px!important;font-weight:500!important;color:#fff!important;border:0!important;box-shadow:none!important}
+#review_add__modal .review_add__footer-submit:hover,#review_add__modal .btn-reviews--main:hover{background:#0b52d6!important}
+#review_add__modal .review_add__close{color:rgba(22,22,22,.5)}
+.swal2-popup{font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif!important;border-radius:20px!important}
+.swal2-styled.swal2-confirm{background:#0f62fe!important;border-radius:12px!important}
