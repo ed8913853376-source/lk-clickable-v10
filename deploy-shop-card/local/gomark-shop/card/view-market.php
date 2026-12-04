@@ -205,7 +205,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
             <?php endif; ?>
             <div class="ym-seller">
                 <span class="ym-seller__ava">G</span>
-                <span class="ym-seller__t"><b>GoMark</b><small>Продавец · сервисный центр в Томске</small></span>
+                <span class="ym-seller__t"><b>GoMark</b><small>Продавец · Томск</small></span>
                 <?= gmcFormBtn($G, 'Задать вопрос', 'ym-seller__btn') ?>
             </div>
             <ul class="ym-perks">
