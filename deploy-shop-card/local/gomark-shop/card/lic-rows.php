@@ -11,10 +11,24 @@ foreach ($G['offers'] as $o) {
     $ids[] = (int)$o['id'];
 }
 $names = [];
+$arts = [];
 if ($ids && \Bitrix\Main\Loader::includeModule('iblock')) {
     $r = CIBlockElement::GetList([], ['ID' => $ids], false, false, ['ID', 'NAME']);
     while ($x = $r->Fetch()) {
         $names[(int)$x['ID']] = (string)$x['NAME'];
+    }
+    /* артикул предложения (код в прайс-листе) */
+    $oib = (int)($G['offerIblock'] ?? 0);
+    if ($oib) {
+        foreach (['CML2_ARTICLE', 'ARTICLE', 'ARTIKUL'] as $pc) {
+            $r = CIBlockElement::GetList([], ['IBLOCK_ID' => $oib, 'ID' => $ids], false, false, ['ID', 'PROPERTY_' . $pc]);
+            while ($r && ($x = $r->Fetch())) {
+                $v = trim((string)($x['PROPERTY_' . $pc . '_VALUE'] ?? ''));
+                if ($v !== '' && empty($arts[(int)$x['ID']])) {
+                    $arts[(int)$x['ID']] = $v;
+                }
+            }
+        }
     }
 }
 $base1 = 0; /* цена за 1 месяц — для расчёта выгоды */
@@ -76,6 +90,8 @@ foreach ($G['offers'] as $i => $o) {
         'auth' => (float)($o['auth'] ?? 0),
         'avail' => (bool)$o['avail'],
         'termOnly' => $termOnly,
+        'nm' => $nm !== '' ? $nm : $G['name'],
+        'art' => $arts[(int)$o['id']] ?? '',
     ];
     if ($o['price'] > 0 && ($gmcLic['min'] === 0 || $o['price'] < $gmcLic['min'])) {
         $gmcLic['min'] = (float)$o['price'];

@@ -444,7 +444,7 @@
       window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' });
       box.classList.remove('is-flash'); void box.offsetWidth; box.classList.add('is-flash');
     }
-    root.querySelectorAll('[data-lic-go]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); go(); }); });
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-lic-go]'); if (b && (root.contains(b) || b.closest('[data-gmc-sticky]'))) { e.preventDefault(); go(); } });
     // кнопка липкой полосы ведёт к таблице, а не кладёт вариант по умолчанию
     document.addEventListener('click', function (e) {
       var b = e.target.closest('.ym-bar [data-gmc-add], [data-gmc-sticky] [data-gmc-add]');
@@ -479,7 +479,8 @@
       var add = e.target.closest('[data-lic-add]');
       if (add && add.hasAttribute('data-lic-add') && add.getAttribute('data-lic-add')) {
         var id = +add.getAttribute('data-lic-add'); add.disabled = true; var t = add.textContent; add.textContent = 'Добавляем…';
-        post({ action: 'add', id: id, q: 1 }).then(function (j) {
+        var qv = add.closest('[data-lic-row]') && add.closest('[data-lic-row]').querySelector('[data-as-qv]'); var q0 = qv ? Math.max(1, parseInt(qv.value, 10) || 1) : 1;
+        post({ action: q0 > 1 ? 'set' : 'add', id: id, q: q0 }).then(function (j) {
           add.disabled = false; add.textContent = t;
           if (j && j.ok) { qty[id] = j.qty || 1; sync(); header(j.count); } else toast((j && j.error) || 'Не удалось добавить в корзину');
         }).catch(function () { add.disabled = false; add.textContent = t; toast('Не удалось добавить в корзину'); });
@@ -497,6 +498,34 @@
       }
     });
     post({ action: 'get' }).then(function (j) { if (j && j.ok && j.items) { Object.keys(j.items).forEach(function (k) { qty[+k] = j.items[k]; }); sync(); } }).catch(function () {});
+    root.__licQty = function (id) { return qty[id] || 0; };
+    root.__licSet = function (id, q) { return post({ action: 'set', id: id, q: q }).then(function (j) { if (j && j.ok) { qty[id] = j.qty || 0; sync(); header(j.count); } return j; }); };
+  }
+
+  /* шаблон 3 «как Allsoft»: миниатюры, якоря, «Развернуть», характеристики, «Ещё N лицензий», количество */
+  function initAs(root) {
+    if (!root.classList.contains('gmc--as') || root.__as) return; root.__as = 1;
+    function to(sel) { var t = document.querySelector(sel); if (!t) return; var off = root.__gmcTopOffset ? root.__gmcTopOffset() : 140; if (window.innerWidth < 768) off = 70; window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' }); }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-as-go]'); if (a && (root.contains(a) || a.closest('[data-gmc-sticky]'))) { e.preventDefault(); to(a.getAttribute('href')); }
+    });
+    root.addEventListener('click', function (e) {
+      if (e.target.closest('[data-as-go-desc]')) { to('#as-desc'); return; }
+      var c = e.target.closest('[data-as-car]'); if (c) { var l = root.querySelector('[data-as-car-list]'); if (l) l.scrollBy({ left: +c.getAttribute('data-as-car') * 64, behavior: 'smooth' }); return; }
+      var pr = e.target.closest('[data-as-props]'); if (pr) { var bx = root.querySelector('[data-as-props-box]'); if (bx) { bx.hidden = !bx.hidden; pr.classList.toggle('is-open', !bx.hidden); } return; }
+      var sm = e.target.closest('[data-as-showmore]'); if (sm) { root.querySelectorAll('[data-as-more]').forEach(function (r) { r.hidden = false; }); sm.remove(); return; }
+      var ex = e.target.closest('[data-as-expand]'); if (ex) { var d = root.querySelector('[data-as-desc]'); var on = d.classList.toggle('is-open'); ex.textContent = on ? 'Свернуть ↑' : 'Развернуть ↓'; return; }
+      var q = e.target.closest('[data-as-q]');
+      if (q) {
+        var row = q.closest('[data-lic-row]'), inp = row.querySelector('[data-as-qv]'), id = +row.getAttribute('data-lic-row');
+        var v = Math.max(1, Math.min(999, (parseInt(inp.value, 10) || 1) + (+q.getAttribute('data-as-q')))); inp.value = v;
+        if (root.__licQty && root.__licQty(id) > 0 && root.__licSet) root.__licSet(id, v);
+      }
+    });
+    var d = root.querySelector('[data-as-desc]'), w = root.querySelector('[data-as-expand-wrap]');
+    if (d && w) { setTimeout(function () { if (d.scrollHeight <= d.clientHeight + 8) { w.hidden = true; d.classList.add('is-open'); } }, 300); }
+    var rvd = document.getElementById('gmc-rv-data');
+    if (rvd) { try { var rv = JSON.parse(rvd.textContent); document.querySelectorAll('[data-as-rvn]').forEach(function (e) { e.textContent = rv.count || 0; }); } catch (er) {} }
   }
 
 
@@ -508,6 +537,7 @@
     root.addEventListener('click', function (e) {
       var b = e.target.closest('[data-hw-offer]');
       if (b && root.__gmcSelect) { root.__gmcSelect(+b.getAttribute('data-hw-offer')); return; }
+      var dt = e.target.closest('[data-hw-det]'); if (dt) { var bx = root.querySelector('[data-hw-det-box]'); if (bx) { bx.hidden = !bx.hidden; dt.classList.toggle('is-open', !bx.hidden); } return; }
       var k = e.target.closest('[data-hw-kit="solo"]');
       if (k) { root.querySelectorAll('[data-hw-kit]').forEach(function (x) { x.classList.toggle('is-on', x === k); }); return; }
       var buy = e.target.closest('[data-hw-buy]');
@@ -531,6 +561,6 @@
     root.addEventListener('gmc:offer', upd); upd();
   }
 
-  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); initLicense(r); initHw(r); }); keepGmcard(); }
+  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); initLicense(r); initHw(r); initAs(r); }); keepGmcard(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -1,7 +1,9 @@
 <?php
-/* GOMARK SHOP: шаблон 5 — «Конфигуратор» (как страница покупки Huawei):
-   слева закреплённая галерея, справа шаги выбора (свойства предложений карточками), блок «Комплект»,
-   внизу правой колонки закреплённая сводка: цена, скидка, «В корзину» и «Купить». Ниже — полоса якорей и разделы. */
+/* GOMARK SHOP: шаблон 5 — раскладка и стиль страницы покупки как у consumer.huawei.com (MatePad Air buy):
+   левая половина — закреплённая галерея на белом, правая колонка 560: заголовок 36/700, подзаголовок, якоря через «|»,
+   серый блок акций, шаги «Модель / Цвет / Версия…» (заголовки 20/500, плитки 72px r16, рамка 1px → активная 2px чёрная, цвет — кружки 30px),
+   «Комплект», внизу закреплённая сводка: цена, старая цена, «скидка …», «Сведения +», кнопки «В корзину» (контур) и «Купить» (красная).
+   Ниже — полоса якорей и разделы. Тексты, логотип и фото — GoMark. */
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
@@ -9,12 +11,9 @@ $G = &$arResult['GM'];
 require_once __DIR__ . '/parts.php';
 $photos = gmcPhotos($G);
 $o = $G['offers'][$G['def']] ?? ['price' => 0, 'base' => 0, 'avail' => false, 'id' => 0];
-$disc = ($o['base'] > $o['price'] && $o['price'] > 0) ? round($o['base'] - $o['price']) : 0;
-$rt = $G['rating'] ?? ['value' => 0, 'count' => 0];
-$fill = $rt['value'] > 0 ? round($rt['value'] / 5 * 100) : 0;
-/* подписи предложений для варианта без дерева свойств */
+$save = ($o['base'] > $o['price'] && $o['price'] > 0) ? round($o['base'] - $o['price']) : 0;
 $offerNames = [];
-if (!$G['tree'] && count($G['offers']) > 1 && \Bitrix\Main\Loader::includeModule('iblock')) {
+if (count($G['offers']) > 1 && \Bitrix\Main\Loader::includeModule('iblock')) {
     $ids = array_map(static function ($x) { return (int)$x['id']; }, $G['offers']);
     $r = CIBlockElement::GetList([], ['ID' => $ids], false, false, ['ID', 'NAME']);
     while ($x = $r->Fetch()) {
@@ -23,6 +22,23 @@ if (!$G['tree'] && count($G['offers']) > 1 && \Bitrix\Main\Loader::includeModule
     }
 }
 $isKkt = (bool)preg_match('/касс|ккт|фискальн|регистратор/iu', $G['name'] . ' ' . ($G['section']['name'] ?? ''));
+$colorHex = static function ($v) {
+    $map = ['черн' => '#1f1f1f', 'бел' => '#f4f5f5', 'сер' => '#9aa0a6', 'графит' => '#4a4a4a', 'син' => '#2f5fd0', 'голуб' => '#d2dff2', 'красн' => '#d0312d', 'зел' => '#3b8f4f', 'желт' => '#f5c400', 'оранж' => '#f28c28', 'розов' => '#f4c9d6', 'фиолет' => '#7b5ea7', 'бежев' => '#e8dcc8', 'золот' => '#d4b26a', 'серебр' => '#cfd3d6', 'коричн' => '#7a5230'];
+    $l = mb_strtolower($v);
+    foreach ($map as $k => $hex) {
+        if (mb_strpos($l, $k) !== false) { return $hex; }
+    }
+    return '';
+};
+$isColor = static function ($code, $t) { return (bool)preg_match('/цвет|color|tsvet/iu', $code . ' ' . $t['name']); };
+$priceFor = static function ($code, $v) use ($G) {
+    $min = 0;
+    foreach ($G['offers'] as $of) {
+        if (($of['pv'][$code] ?? null) === $v && $of['price'] > 0) { $min = $min ? min($min, $of['price']) : $of['price']; }
+    }
+    return $min;
+};
+$sep = '<span class="hw-sep">|</span>';
 ?>
 <div class="gmc gmc--m gmc--hw js-popup-block" data-gmc>
     <?= gmcJson($G) ?>
@@ -31,16 +47,12 @@ $isKkt = (bool)preg_match('/касс|ккт|фискальн|регистрат�
         <div class="hw-gal">
             <div class="hw-gal__in">
                 <div class="hw-gal__main">
-                    <?php if ($photos): ?>
-                        <img src="<?= gmcE($photos[0]['big']) ?>" alt="<?= gmcE($G['name']) ?>" data-gmc-main>
-                    <?php else: ?>
-                        <span class="hw-noimg">Фото скоро появится</span>
-                    <?php endif; ?>
+                    <?php if ($photos): ?><img src="<?= gmcE($photos[0]['big']) ?>" alt="<?= gmcE($G['name']) ?>" data-gmc-main><?php else: ?><span class="hw-noimg">Фото скоро появится</span><?php endif; ?>
                 </div>
                 <?php if (count($photos) > 1): ?>
-                    <div class="hw-gal__thumbs">
-                        <?php foreach (array_slice($photos, 0, 8) as $i => $p): ?>
-                            <button type="button" class="hw-th<?= $i === 0 ? ' is-on' : '' ?>" data-gmc-thumb="<?= gmcE($p['big']) ?>"><img src="<?= gmcE($p['thumb']) ?>" alt="" loading="lazy"></button>
+                    <div class="hw-dots">
+                        <?php foreach (array_slice($photos, 0, 10) as $i => $p): ?>
+                            <button type="button" class="hw-dot<?= $i === 0 ? ' is-on' : '' ?>" data-gmc-thumb="<?= gmcE($p['big']) ?>" aria-label="Фото <?= $i + 1 ?>"></button>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
@@ -49,87 +61,110 @@ $isKkt = (bool)preg_match('/касс|ккт|фискальн|регистрат�
 
         <div class="hw-cfg">
             <h1 class="hw-h1"><?= gmcE($G['name']) ?></h1>
-            <div class="hw-meta">
-                <a href="#gmc-reviews" class="hw-rate"><span class="ym-stars" aria-hidden="true"><span class="ym-stars__on" style="width:<?= $fill ?>%">★★★★★</span>★★★★★</span><?= $rt['value'] > 0 ? '<b>' . number_format($rt['value'], 1, ',', '') . '</b>' : '<span>Нет отзывов</span>' ?></a>
-                <?php if ($G['article']): ?><span class="hw-art">Арт. <?= gmcE($G['article']) ?></span><?php endif; ?>
-                <?= gmcStock($G) ?>
-            </div>
-            <?php if ($G['short']): ?><p class="hw-lead"><?= gmcE($G['short']) ?></p><?php endif; ?>
+            <div class="hw-subt"><?= gmcE($G['short'] !== '' ? $G['short'] : ($offerNames[(int)$o['id']] ?? '')) ?></div>
+            <nav class="hw-links">
+                <?php if ($G['desc']): ?><a href="#gmc-specs" data-ym-tab-go="desc">ОПИСАНИЕ</a><?= $sep ?><?php endif; ?>
+                <?php if ($G['props']): ?><a href="#gmc-specs" data-ym-tab-go="specs">ХАРАКТЕРИСТИКИ</a><?= $sep ?><?php endif; ?>
+                <?= gmcFormBtn($G, 'ПОДДЕРЖКА ПРОДУКТОВ', 'hw-links__b', 'question') ?>
+            </nav>
 
             <div class="hw-promo">
-                <?php if ($isKkt): ?>
-                    <div>✓ Регистрация в ФНС и подключение к ОФД</div>
-                    <div>✓ Настройка обмена с 1С, маркировки и ЕГАИС</div>
-                <?php else: ?>
-                    <div>✓ Подбор и проверка совместимости</div>
-                    <div>✓ Настройка и подключение под ключ</div>
-                <?php endif; ?>
-                <div>✓ Счёт и закрывающие документы для юрлиц</div>
+                <ul>
+                    <?php if ($isKkt): ?>
+                        <li>Регистрация кассы в ФНС и подключение к ОФД</li>
+                        <li>Настройка обмена с 1С, маркировки и ЕГАИС</li>
+                    <?php else: ?>
+                        <li>Подбор и проверка совместимости</li>
+                        <li>Настройка и подключение под ключ</li>
+                    <?php endif; ?>
+                    <li>Счёт и закрывающие документы для юрлиц</li>
+                </ul>
             </div>
 
-            <?php foreach ($G['tree'] as $code => $t): $cur = $o['pv'][$code] ?? ''; ?>
-                <div class="hw-step" data-gmc-prop="<?= gmcE($code) ?>">
-                    <div class="hw-step__h"><?= gmcE($t['name']) ?> — <b data-gmc-cur><?= gmcE($cur) ?></b></div>
-                    <div class="hw-opts">
-                        <?php foreach ($t['values'] as $v): ?>
-                            <button type="button" class="hw-opt<?= $v === $cur ? ' is-on' : '' ?>" data-gmc-val="<?= gmcE($v) ?>"><span><?= gmcE($v === 'Без' ? 'Не нужно' : $v) ?></span></button>
+            <div class="hw-blk">
+                <div class="hw-blk__t">Модель</div>
+                <div class="hw-item is-on is-static"><b><?= gmcE($G['name']) ?></b></div>
+            </div>
+
+            <?php foreach ($G['tree'] as $code => $t): $cur = $o['pv'][$code] ?? ''; $col = $isColor($code, $t); ?>
+                <div class="hw-blk" data-gmc-prop="<?= gmcE($code) ?>">
+                    <div class="hw-blk__t"><?= gmcE($t['name']) ?><?php if ($col): ?> - <span data-gmc-cur><?= gmcE($cur) ?></span><?php endif; ?></div>
+                    <?php if ($col): ?>
+                        <div class="hw-sw">
+                            <?php foreach ($t['values'] as $v): $hx = $colorHex($v); ?>
+                                <button type="button" class="hw-sw__i<?= $v === $cur ? ' is-on' : '' ?>" data-gmc-val="<?= gmcE($v) ?>" title="<?= gmcE($v) ?>"><i style="background:<?= $hx ?: '#e0e0e0' ?>"></i></button>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <?php foreach ($t['values'] as $v): $pf = $priceFor($code, $v); ?>
+                            <button type="button" class="hw-item<?= $v === $cur ? ' is-on' : '' ?>" data-gmc-val="<?= gmcE($v) ?>">
+                                <span><?= gmcE($v === 'Без' ? 'Без ' . mb_strtolower(preg_replace('/\s*\(.*\)$/u', '', $t['name'])) : $v) ?></span>
+                                <?php if ($pf > 0): ?><em><?= gmcMoney($pf) ?></em><?php endif; ?>
+                            </button>
                         <?php endforeach; ?>
-                    </div>
+                    <?php endif; ?>
                 </div>
             <?php endforeach; ?>
 
             <?php if (!$G['tree'] && count($G['offers']) > 1): ?>
-                <div class="hw-step">
-                    <div class="hw-step__h">Версия</div>
-                    <div class="hw-opts hw-opts--col">
-                        <?php foreach ($G['offers'] as $i => $of): ?>
-                            <button type="button" class="hw-opt hw-opt--row<?= $i === $G['def'] ? ' is-on' : '' ?>" data-hw-offer="<?= (int)$of['id'] ?>">
-                                <span><?= gmcE($offerNames[(int)$of['id']] ?? ('Вариант ' . ($i + 1))) ?></span>
-                                <b><?= $of['price'] > 0 ? gmcMoney($of['price']) : 'по запросу' ?></b>
-                            </button>
-                        <?php endforeach; ?>
-                    </div>
+                <div class="hw-blk">
+                    <div class="hw-blk__t">Версия</div>
+                    <?php foreach ($G['offers'] as $i => $of): ?>
+                        <button type="button" class="hw-item<?= $i === $G['def'] ? ' is-on' : '' ?>" data-hw-offer="<?= (int)$of['id'] ?>">
+                            <span><?= gmcE($offerNames[(int)$of['id']] ?? ('Вариант ' . ($i + 1))) ?></span>
+                            <em><?= $of['price'] > 0 ? gmcMoney($of['price']) : 'по запросу' ?></em>
+                        </button>
+                    <?php endforeach; ?>
                 </div>
             <?php endif; ?>
 
-            <div class="hw-step">
-                <div class="hw-step__h">Комплект</div>
-                <div class="hw-opts hw-opts--col">
-                    <button type="button" class="hw-opt hw-opt--row is-on" data-hw-kit="solo"><span>Только устройство</span><b data-gmc-price><?= $o['price'] > 0 ? gmcMoney($o['price']) : 'по запросу' ?></b></button>
-                    <?php if (!empty($G['forms']['question'])): ?>
-                        <button type="button" class="hw-opt hw-opt--row animate-load" data-event="jqm" data-param-id="<?= (int)$G['forms']['question'] ?>" data-name="question" data-gm-msg="<?= gmcE('Хочу комплект под ключ с «' . $G['name'] . '»: ' . ($isKkt ? 'фискальный накопитель, ОФД, регистрация и настройка.' : 'подбор, доставка и настройка.')) ?>">
-                            <span><?= $isKkt ? 'Касса под ключ: + ФН, ОФД, регистрация и настройка' : 'Под ключ: + подбор, доставка и настройка' ?><small>Рассчитаем стоимость и пришлём предложение</small></span>
-                            <b class="hw-kit__ask">Рассчитать</b>
-                        </button>
-                    <?php endif; ?>
-                </div>
+            <div class="hw-blk">
+                <div class="hw-blk__t">Комплект <small>(Выберите комплект ниже, чтобы получить товар под ключ.)</small></div>
+                <button type="button" class="hw-item is-on" data-hw-kit="solo"><b>Только устройство</b><em data-gmc-price><?= $o['price'] > 0 ? gmcMoney($o['price']) : 'по запросу' ?></em></button>
+                <?php if (!empty($G['forms']['question'])): ?>
+                    <button type="button" class="hw-item animate-load" data-event="jqm" data-param-id="<?= (int)$G['forms']['question'] ?>" data-name="question" data-gm-msg="<?= gmcE('Хочу комплект под ключ с «' . $G['name'] . '»: ' . ($isKkt ? 'фискальный накопитель, ОФД, регистрация и настройка.' : 'подбор, доставка и настройка.')) ?>">
+                        <span><?= $isKkt ? 'Устройство + ФН, ОФД, регистрация и настройка' : 'Устройство + подбор, доставка и настройка' ?></span>
+                        <em class="hw-item__ask">Рассчитать</em>
+                    </button>
+                <?php endif; ?>
+            </div>
+
+            <div class="hw-blk hw-blk--care">
+                <div class="hw-blk__t">GoMark Сервис</div>
+                <p>Установка, обучение и сопровождение оборудования. Стоимость рассчитаем под вашу задачу и добавим в счёт.</p>
+                <?= gmcFormBtn($G, 'Подробнее', 'hw-more', 'question', 'Интересует сервис и сопровождение для «' . $G['name'] . '»: ') ?>
             </div>
 
             <div class="hw-sum" data-gmc-buy>
-                <div class="hw-sum__p">
-                    <b data-gmc-price><?= $o['price'] > 0 ? gmcMoney($o['price']) : 'Цена по запросу' ?></b>
-                    <s data-gmc-old<?= $disc ? '' : ' hidden' ?>><?= gmcMoney($o['base']) ?></s>
-                    <em data-hw-save<?= $disc ? '' : ' hidden' ?>>скидка <span data-hw-save-v><?= gmcMoney($disc) ?></span></em>
+                <div class="hw-sum__row">
+                    <div class="hw-sum__p">
+                        <b data-gmc-price><?= $o['price'] > 0 ? gmcMoney($o['price']) : 'Цена по запросу' ?></b>
+                        <span><s data-gmc-old<?= $save ? '' : ' hidden' ?>><?= gmcMoney($o['base']) ?></s> <em data-hw-save<?= $save ? '' : ' hidden' ?>>скидка <span data-hw-save-v><?= gmcMoney($save) ?></span></em></span>
+                    </div>
+                    <button type="button" class="hw-det" data-hw-det>Сведения <i>+</i></button>
+                </div>
+                <div class="hw-det__box" data-hw-det-box hidden>
+                    <div><span>Цена</span><span data-gmc-price><?= $o['price'] > 0 ? gmcMoney($o['price']) : '—' ?></span></div>
+                    <div><span>Наличие</span><?= gmcStock($G) ?></div>
+                    <div><span>Оплата</span><span>Картой, по счёту для юрлиц</span></div>
                 </div>
                 <div class="hw-sum__btns">
-                    <button type="button" class="gmc-btn hw-btn hw-btn--sec" data-gmc-add data-id="<?= (int)$o['id'] ?>">В корзину</button>
-                    <button type="button" class="gmc-btn hw-btn hw-btn--pri" data-hw-buy>Купить</button>
+                    <button type="button" class="hw-btn hw-btn--out" data-gmc-add data-id="<?= (int)$o['id'] ?>">В корзину</button>
+                    <button type="button" class="hw-btn hw-btn--red" data-hw-buy>Купить</button>
                 </div>
-                <?php if (!$o['avail'] && !empty($G['forms']['question'])): ?>
+                <?php if (!empty($G['forms']['question'])): ?>
                     <?= gmcFormBtn($G, 'Узнать о поступлении', 'hw-notify', 'question', 'Сообщите, пожалуйста, о поступлении «' . $G['name'] . '»') ?>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 
-    <nav class="hw-anchors" data-hw-anchors>
-        <?php if ($G['desc']): ?><a href="#gmc-specs" data-ym-tab-go="desc">Описание</a><?php endif; ?>
+    <nav class="hw-tabs">
+        <?php if ($G['desc']): ?><a href="#gmc-specs" data-ym-tab-go="desc">Главные преимущества</a><?php endif; ?>
         <?php if ($G['props']): ?><a href="#gmc-specs" data-ym-tab-go="specs">Характеристики</a><?php endif; ?>
         <?php if ($G['files']): ?><a href="#gmc-specs" data-ym-tab-go="docs">Документы</a><?php endif; ?>
+        <?= gmcFormBtn($G, 'Вопросы и ответы', 'hw-tabs__b', 'question') ?>
         <a href="#gmc-reviews">Отзывы</a>
-        <?= gmcFormBtn($G, 'Вопросы и ответы', 'hw-anchors__q', 'question') ?>
     </nav>
-    <div class="hw-bottom">
-        <?php include __DIR__ . '/part-bottom.php'; ?>
-    </div>
+    <div class="hw-bottom"><?php include __DIR__ . '/part-bottom.php'; ?></div>
 </div>
