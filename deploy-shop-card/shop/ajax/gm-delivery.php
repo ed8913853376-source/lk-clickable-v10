@@ -84,10 +84,16 @@ if ($action === 'calc') {
         'CART' => 'N',
         'SITE_ID' => SITE_ID,
     ], $cfg);
+    /* показываем только тарифы, включённые в службе доставки сайта (иначе при оформлении их не будет) */
+    $active = [];
+    $ps = \Bitrix\Sale\Delivery\Services\Table::getList(['filter' => ['=ACTIVE' => 'Y', '%=CODE' => 'edost:%'], 'select' => ['CODE', 'PARENT_ID']]);
+    while ($x = $ps->fetch()) {
+        $active[(int)substr($x['CODE'], 6)] = true;
+    }
     $list = [];
     foreach ((array)($r['data'] ?? []) as $d) {
         $pr = (float)($d['price'] ?? -1);
-        if ($pr < 0) {
+        if ($pr < 0 || ($active && empty($active[(int)($d['profile'] ?? -1)]))) {
             continue;
         }
         $list[] = [
