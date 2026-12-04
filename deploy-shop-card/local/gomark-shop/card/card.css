@@ -531,3 +531,17 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
 .gmc--m .ym-bonus__t{flex:1;min-width:0;font-size:14px;line-height:18px}.gmc--m .ym-bonus__t small{display:block;color:var(--mute);font-size:12px;line-height:16px}
 .gmc--m .ym-bonus__go{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
 @media (max-width:1023px){.gmc--m .ym-bonus{grid-column:auto}}
+
+/* кнопка корзины в липкой панели: на компьютере — текст; на телефоне — значок корзины и цена */
+.ym-bar [data-gmc-add] .ym-bar__cart,.ym-bar [data-gmc-add] .ym-bar__bp{display:none}
+@media (max-width:767px){
+  .ym-bar [data-gmc-add]{gap:8px;display:inline-flex;align-items:center;justify-content:center}
+  .ym-bar [data-gmc-add] .ym-bar__cart{display:block;flex:none}
+  .ym-bar [data-gmc-add]:not(.is-done) .ym-bar__btxt{display:none}
+  .ym-bar [data-gmc-add] .ym-bar__bp{display:inline;font-size:17px;font-weight:700;white-space:nowrap}
+  .ym-bar [data-gmc-add].is-done .ym-bar__btxt{font-size:14px}
+  /* на карточке не нужна строка «‹ Онлайн-кассы» над товаром */
+  body:has(.gmc--m) .page-top-info{display:none!important}
+  /* звёзды и «купили» — под названием, а не над фото */
+  .gmc--m .ym-rate{order:2;margin:6px 0 0}
+}

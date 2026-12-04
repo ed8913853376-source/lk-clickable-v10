@@ -208,7 +208,13 @@
     function sync() {
       var id = curId(), q = qty[id] || 0;
       if (addBtn && step) { addBtn.hidden = q > 0; step.hidden = !(q > 0); if (qEl) qEl.textContent = q; }
-      document.querySelectorAll('.ym-bar [data-gmc-add]').forEach(function (b) { b.textContent = q > 0 ? 'В корзине: ' + q + ' шт' : 'В корзину'; b.classList.toggle('is-done', q > 0); });
+      var cc = root.__gmcCur && root.__gmcCur(), pr = cc && cc.price ? money(cc.price) : '';
+      document.querySelectorAll('.ym-bar [data-gmc-add]').forEach(function (b) {
+        b.innerHTML = '<svg class="ym-bar__cart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>'
+          + '<span class="ym-bar__btxt">' + (q > 0 ? 'В корзине: ' + q + ' шт' : 'В корзину') + '</span>'
+          + (q > 0 || !pr ? '' : '<span class="ym-bar__bp">' + pr + '</span>');
+        b.classList.toggle('is-done', q > 0);
+      });
       if (addBtn && q > 0) addBtn.classList.add('is-done');
       root.querySelectorAll('[data-ym-pick]').forEach(function (r) { r.classList.toggle('is-on', +r.getAttribute('data-ym-pick') === id); });
     }

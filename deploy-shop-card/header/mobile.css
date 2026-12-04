@@ -1,0 +1,5 @@
+/* GOMARK: мобильный шаблон (телефоны) — подвал без меню-ссылок и без лишних отступов */
+footer .bottom-menu,footer .footer__part-item:has(> .bottom-menu){display:none!important}
+footer .footer__main-part-inner{padding-top:20px!important;padding-bottom:16px!important;row-gap:16px!important}
+footer .footer__bottom-part-inner{padding-top:16px!important;padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+footer .footer__part-item{padding-top:0!important;padding-bottom:0!important}
