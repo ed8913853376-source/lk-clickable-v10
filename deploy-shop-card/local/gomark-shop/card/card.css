@@ -618,3 +618,48 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
 .review_modal.modal_result,.review_modal.modal_result *{font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif!important}
 .review_modal.modal_result{z-index:3200!important}
 .review_modal.modal_result .btn-reviews{background:#0f62fe!important;border-radius:12px!important}
+
+/* ---- шаблон 3 «Лицензия / ПО» ---- */
+.gmc--lic .ym-licjump{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:520px;margin:14px 0 6px;padding:12px 16px;border:2px solid var(--blue);border-radius:14px;background:#f0f5ff;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.gmc--lic .ym-licjump b{display:block;font-size:16px;line-height:22px}
+.gmc--lic .ym-licjump small{display:block;font-size:13px;color:var(--mute)}
+.gmc--lic .ym-licjump i{font-style:normal;font-size:20px;color:var(--blue)}
+.gmc--lic .ym-licjump:hover{background:#e5eeff}
+.gmc--lic .ym-buy--lic .ym-price--from{cursor:default;padding-right:0!important}
+.gmc--lic .ym-buy--lic .ym-price--from small{font-size:16px;color:var(--mute);font-weight:400}
+.gmc--lic .ym-buy__note{font-size:13px;line-height:18px;color:var(--mute);margin:6px 0 14px}
+.gmc--lic .ym-btn--wide{width:100%;height:52px;border-radius:12px;font-size:16px}
+.gmc .ym-lic{scroll-margin-top:120px;transition:box-shadow .3s}
+.gmc .ym-lic.is-flash{animation:gmcLicFlash 1.2s ease}
+@keyframes gmcLicFlash{0%{box-shadow:0 0 0 0 rgba(15,98,254,.0)}25%{box-shadow:0 0 0 4px rgba(15,98,254,.25)}100%{box-shadow:0 0 0 0 rgba(15,98,254,0)}}
+.gmc .ym-lic__head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.gmc .ym-lic__head .ym-h2{margin:0}
+.gmc .ym-lic__deliv{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--green);background:#defbe6;border-radius:999px;padding:5px 12px}
+.gmc .ym-lic__list{display:flex;flex-direction:column;gap:8px}
+.gmc .ym-lic__row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(110px,.8fr) minmax(130px,.9fr) 168px;align-items:center;gap:12px 18px;padding:14px 16px;border:1px solid #e0e0e0;border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.gmc .ym-lic__row:hover{border-color:#c6c6c6;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.gmc .ym-lic__row.is-best{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.gmc .ym-lic__row.is-in{background:#f6f9ff}
+.gmc .ym-lic__name b{display:block;font-size:16px;line-height:22px;font-weight:600}
+.gmc .ym-lic__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.gmc .ym-lic__tags span,.gmc .ym-lic__tags em{font-style:normal;font-size:12px;line-height:20px;padding:0 8px;border-radius:6px;background:var(--bg2);color:#525252}
+.gmc .ym-lic__tags .ym-lic__best{background:var(--blue);color:#fff;font-weight:600}
+.gmc .ym-lic__pm{display:flex;flex-direction:column;font-size:14px;color:#525252}
+.gmc .ym-lic__pm em{font-style:normal;color:var(--green);font-weight:600;font-size:13px}
+.gmc .ym-lic__price{display:flex;flex-direction:column;align-items:flex-start}
+.gmc .ym-lic__price b{font-size:20px;line-height:26px;font-weight:700;white-space:nowrap}
+.gmc .ym-lic__price s{font-size:13px;color:var(--mute)}
+.gmc .ym-lic__price .ym-lic__ask{font-size:15px;font-weight:600;color:#525252}
+.gmc .ym-lic__auth{font-size:12px;color:var(--blue)}
+.gmc .ym-lic__buy{display:flex;justify-content:flex-end}
+.gmc .ym-lic__add{width:100%;height:44px;border-radius:12px;font-size:15px}
+.gmc .ym-lic__step{width:100%;height:44px}
+.gmc .ym-lic__note{margin:12px 2px 0;font-size:13px;color:var(--mute)}
+@media (max-width:767px){
+  .gmc .ym-lic__row{grid-template-columns:1fr auto;gap:8px 12px;padding:12px}
+  .gmc .ym-lic__name{grid-column:1/-1}
+  .gmc .ym-lic__pm{grid-column:1;grid-row:3}
+  .gmc .ym-lic__price{grid-column:1;grid-row:2}
+  .gmc .ym-lic__buy{grid-column:2;grid-row:2/4;min-width:140px}
+}
+.gmc .ym-lic [hidden],.gmc [data-gmc-buy][hidden]{display:none!important}

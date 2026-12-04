@@ -210,6 +210,7 @@
       if (addBtn && step) { addBtn.hidden = q > 0; step.hidden = !(q > 0); if (qEl) qEl.textContent = q; }
       var cc = root.__gmcCur && root.__gmcCur(), pr = cc && cc.price ? money(cc.price) : '';
       document.querySelectorAll('.ym-bar [data-gmc-add]').forEach(function (b) {
+        if (root.classList.contains('gmc--lic')) { if (!b.__lic) { b.__lic = 1; b.innerHTML = '<span class="ym-bar__btxt">Выбрать лицензию</span>'; } return; }
         b.innerHTML = '<svg class="ym-bar__cart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>'
           + '<span class="ym-bar__btxt">' + (q > 0 ? 'В корзине: ' + q + ' шт' : 'В корзину') + '</span>'
           + (q > 0 || !pr ? '' : '<span class="ym-bar__bp">' + pr + '</span>');
@@ -430,6 +431,73 @@
     });
   }
 
-  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); }); keepGmcard(); }
+
+  /* шаблон 3 «Лицензия / ПО»: таблица вариантов, у каждой строки своя корзина */
+  function initLicense(root) {
+    if (!root.classList.contains('gmc--lic') || root.__lic) return; root.__lic = 1;
+    var data = {}; try { data = JSON.parse(root.querySelector('[data-gmc-json]').textContent); } catch (e) {}
+    var box = root.querySelector('[data-lic]'); if (!box || !data.addUrl) return;
+    var qty = {};
+    function go() {
+      var off = root.__gmcTopOffset ? root.__gmcTopOffset() : 160; if (window.innerWidth < 768) off = 70;
+      window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' });
+      box.classList.remove('is-flash'); void box.offsetWidth; box.classList.add('is-flash');
+    }
+    root.querySelectorAll('[data-lic-go]').forEach(function (b) { b.addEventListener('click', go); });
+    // кнопка липкой полосы ведёт к таблице, а не кладёт вариант по умолчанию
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.ym-bar [data-gmc-add], [data-gmc-sticky] [data-gmc-add]');
+      if (b) { e.preventDefault(); e.stopPropagation(); go(); }
+    }, true);
+    function post(params) {
+      var fd = new FormData(); Object.keys(params).forEach(function (k) { fd.append(k, params[k]); });
+      fd.append('sessid', (window.BX && BX.bitrix_sessid) ? BX.bitrix_sessid() : '');
+      return fetch(data.addUrl, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); });
+    }
+    function toast(msg) { var n = document.createElement('div'); n.className = 'gmc-toast'; n.textContent = msg;
+      n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161616;color:#fff;padding:12px 18px;border-radius:12px;z-index:3300;font-size:14px';
+      document.body.appendChild(n); setTimeout(function () { n.remove(); }, 3000); }
+    function header(n) {
+      document.querySelectorAll('.js-basket-block').forEach(function (bb) {
+        var c = bb.querySelector('.header-cart__count');
+        if (n > 0) { bb.classList.remove('header-cart__inner--empty'); bb.classList.add('icon-block-with-counter--count'); if (!c) { c = document.createElement('span'); c.className = 'header-cart__count bg-more-theme count'; bb.appendChild(c); } c.textContent = n; }
+        else { bb.classList.add('header-cart__inner--empty'); bb.classList.remove('icon-block-with-counter--count'); if (c) c.remove(); }
+      });
+      try { if (window.BX) BX.onCustomEvent('OnBasketChange'); } catch (er) {}
+      try { if (typeof window.basketTop === 'function') window.basketTop('reload'); } catch (er) {}
+    }
+    function sync() {
+      box.querySelectorAll('[data-lic-row]').forEach(function (row) {
+        var id = +row.getAttribute('data-lic-row'), q = qty[id] || 0;
+        var add = row.querySelector('[data-lic-add]'), st = row.querySelector('[data-lic-step]');
+        if (add && st) { add.hidden = q > 0; st.hidden = !(q > 0); st.querySelector('[data-lic-qty]').textContent = q; }
+        row.classList.toggle('is-in', q > 0);
+      });
+    }
+    box.addEventListener('click', function (e) {
+      var add = e.target.closest('[data-lic-add]');
+      if (add && add.hasAttribute('data-lic-add') && add.getAttribute('data-lic-add')) {
+        var id = +add.getAttribute('data-lic-add'); add.disabled = true; var t = add.textContent; add.textContent = 'Добавляем…';
+        post({ action: 'add', id: id, q: 1 }).then(function (j) {
+          add.disabled = false; add.textContent = t;
+          if (j && j.ok) { qty[id] = j.qty || 1; sync(); header(j.count); } else toast((j && j.error) || 'Не удалось добавить в корзину');
+        }).catch(function () { add.disabled = false; add.textContent = t; toast('Не удалось добавить в корзину'); });
+        return;
+      }
+      var qb = e.target.closest('[data-lic-q]');
+      if (qb) {
+        var row = qb.closest('[data-lic-row]'), rid = +row.getAttribute('data-lic-row');
+        var nq = Math.max(0, (qty[rid] || 0) + (+qb.getAttribute('data-lic-q'))), st = row.querySelector('[data-lic-step]');
+        st.style.opacity = '.6';
+        post({ action: 'set', id: rid, q: nq }).then(function (j) {
+          st.style.opacity = '';
+          if (j && j.ok) { qty[rid] = j.qty || 0; sync(); header(j.count); }
+        }).catch(function () { st.style.opacity = ''; });
+      }
+    });
+    post({ action: 'get' }).then(function (j) { if (j && j.ok && j.items) { Object.keys(j.items).forEach(function (k) { qty[+k] = j.items[k]; }); sync(); } }).catch(function () {});
+  }
+
+  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); initLicense(r); }); keepGmcard(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

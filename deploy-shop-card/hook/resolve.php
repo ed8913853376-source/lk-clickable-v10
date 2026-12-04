@@ -1,16 +1,16 @@
 <?php
 /* GOMARK SHOP: какой шаблон детальной страницы показать товару.
-   Порядок: ?gmcard=0|1|2 (предпросмотр) → свойство товара GM_CARD → поле раздела UF_GM_CARD (с наследованием вверх) → стандартная Aspro.
-   Возвращает 'gm_card_1', 'gm_card_2' или '' (стандартная карточка Aspro). */
+   Порядок: ?gmcard=0|1|2|3 (предпросмотр) → свойство товара GM_CARD → поле раздела UF_GM_CARD (с наследованием вверх) → стандартная Aspro.
+   Возвращает 'gm_card_1', 'gm_card_2', 'gm_card_3', 'gm_card_4' или '' (стандартная карточка Aspro). */
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     exit;
 }
 if (!function_exists('gmCardResolve')) {
     function gmCardResolve(array $vars)
     {
-        $map = ['market' => 'gm_card_1', 'usmall' => 'gm_card_2', 'aspro' => ''];
-        if (isset($_GET['gmcard']) && in_array($_GET['gmcard'], ['0', '1', '2'], true)) {
-            return ['0' => '', '1' => 'gm_card_1', '2' => 'gm_card_2'][$_GET['gmcard']];
+        $map = ['market' => 'gm_card_1', 'usmall' => 'gm_card_2', 'license' => 'gm_card_3', 'aspro' => ''];
+        if (isset($_GET['gmcard']) && in_array($_GET['gmcard'], ['0', '1', '2', '3'], true)) {
+            return ['0' => '', '1' => 'gm_card_1', '2' => 'gm_card_2', '3' => 'gm_card_3'][$_GET['gmcard']];
         }
         if (!\Bitrix\Main\Loader::includeModule('iblock')) {
             return '';

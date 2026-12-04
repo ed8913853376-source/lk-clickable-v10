@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 require_once __DIR__ . '/parts.php';
 $G = $arResult['GM'];
+$gmcLicOn = (isset($gmcMode) && $gmcMode === 'lic' && !empty($gmcLic['rows']));
 $keys = array_slice($G['props'], 0, 6);
 $photos = gmcPhotos($G);
 $o = $G['offers'][$G['def']] ?? ['price' => 0, 'base' => 0, 'avail' => false, 'id' => 0];
@@ -18,7 +19,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
     return '<button type="button" class="js-item-action ' . $cls . '" data-action="favorite" data-id="' . (int)$o['id'] . '" data-gmc-offer-attr title="В избранное" data-title="В избранное" data-title_added="В избранном" data-notice="1">' . $heart . ($withText ? '<span>В избранное</span>' : '') . '</button>';
 };
 ?>
-<div class="gmc gmc--m js-popup-block" data-gmc>
+<div class="gmc gmc--m<?= $gmcLicOn ? ' gmc--lic' : '' ?> js-popup-block" data-gmc>
     <?= gmcJson($G) ?>
     <?= gmcItemData($G) ?>
     <div class="ym">
@@ -65,7 +66,12 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                         <?php if ($G['article']): ?><span class="ym-dot">·</span><span class="ym-art">Арт. <?= gmcE($G['article']) ?><button type="button" class="ym-copy" data-ym-copy="<?= gmcE($G['article']) ?>" aria-label="Скопировать артикул" title="Скопировать"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span><?php endif; ?>
                         <?php if (!empty($G['forms']['question'])): ?><span class="ym-dot">·</span><?= gmcFormBtn($G, 'Задать вопрос', 'ym-sub__link') ?><?php endif; ?>
                     </div>
-                    <?php if ($G['tree']): ?>
+                    <?php if ($gmcLicOn): ?>
+                        <button type="button" class="ym-licjump" data-lic-go>
+                            <span><b><?= count($gmcLic['rows']) > 1 ? 'Выберите лицензию' : 'Лицензия' ?></b><small><?= count($gmcLic['rows']) ?> <?= gmcPlural(count($gmcLic['rows']), 'вариант', 'варианта', 'вариантов') ?> · электронная поставка</small></span>
+                            <i aria-hidden="true">↓</i>
+                        </button>
+                    <?php elseif ($G['tree']): ?>
                         <div class="ym-variants">
                             <?= gmcTree($G) ?>
                             <?php if (count($G['offers']) > 2): ?><button type="button" class="ym-pill ym-pill--sm" data-ym-allv>Все варианты · <?= count($G['offers']) ?></button><?php endif; ?>
@@ -81,6 +87,8 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                     <?php endif; ?>
                 </div>
             </div>
+
+            <?php if ($gmcLicOn): include __DIR__ . '/part-license.php'; endif; ?>
 
             <?php if ($G['rail']): ?>
                 <section class="ym-sec ym-sec--rail" id="gmc-similar">
@@ -163,7 +171,14 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                 <?= $favBtn('ym-act', true) ?>
                 <button type="button" class="ym-act" data-ym-share><?= $shr ?><span>Поделиться</span></button>
             </div>
-            <div class="ym-tile ym-buy" data-gmc-buy>
+            <?php if ($gmcLicOn): ?>
+                <div class="ym-tile ym-buy ym-buy--lic">
+                    <div class="ym-price ym-price--from"><small>от</small> <b><?= $gmcLic['min'] > 0 ? gmcMoney($gmcLic['min']) : 'по запросу' ?></b></div>
+                    <div class="ym-buy__note">Ключ или лицензия придут на e-mail после оплаты</div>
+                    <button type="button" class="gmc-btn gmc-btn--pri ym-btn ym-btn--wide" data-lic-go>Выбрать лицензию</button>
+                </div>
+            <?php endif; ?>
+            <div class="ym-tile ym-buy" data-gmc-buy<?= $gmcLicOn ? ' hidden' : '' ?>>
                 <button type="button" class="ym-price" data-ym-price-pop aria-expanded="false">
                     <b data-gmc-price><?= $o['price'] > 0 ? gmcMoney($o['price']) : 'Цена по запросу' ?></b>
                     <s data-gmc-old<?= $disc ? '' : ' hidden' ?>><?= gmcMoney($o['base']) ?></s>
@@ -204,6 +219,17 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                     <span class="ym-bonus__go" aria-hidden="true">›</span>
                 </button>
             <?php endif; ?>
+            <?php if ($gmcLicOn): ?>
+            <div class="ym-tile">
+                <div class="ym-tile__h">Поставка и активация</div>
+                <ul class="ym-deliv">
+                    <li><b>Электронно</b> — лицензия или ключ на e-mail после оплаты</li>
+                    <li><b>Активация</b> — поможем установить и активировать</li>
+                    <li><b>Для юрлиц</b> — счёт, договор и закрывающие документы</li>
+                </ul>
+                <?= gmcFormBtn($G, '<i aria-hidden="true">?</i><span>Помочь подобрать лицензию<small>Подскажем вариант под вашу задачу</small></span>', 'ym-addr', 'question', 'Помогите подобрать лицензию «' . $G['name'] . '»: ') ?>
+            </div>
+            <?php else: ?>
             <div class="ym-tile">
                 <div class="ym-tile__h">Доставка и подключение</div>
                 <ul class="ym-deliv">
@@ -218,6 +244,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                 <?= gmcFormBtn($G, '<i aria-hidden="true">⌖</i><span>Рассчитать доставку в ваш город<small>Ответим с ценой и сроком</small></span>', 'ym-addr', 'question', 'Рассчитайте, пожалуйста, доставку товара «' . $G['name'] . '» в мой город: ') ?>
                 <?php if ($G['warranty']): ?><div class="ym-tile__foot"><span>Гарантия производителя</span><span><?= gmcE($G['warranty']) ?></span></div><?php endif; ?>
             </div>
+            <?php endif; ?>
             <?php if ($G['pay']): ?>
                 <div class="ym-tile ym-tile--pay">
                     <div class="ym-tile__h">Способы оплаты</div>
@@ -233,16 +260,22 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                 <?= gmcFormBtn($G, 'Задать вопрос', 'ym-seller__btn') ?>
             </div>
             <ul class="ym-perks">
+                <?php if ($gmcLicOn): ?>
+                <li><i>✓</i>Лицензия с закрывающими документами</li>
+                <li><i>✓</i>Установка, активация и настройка обмена с 1С</li>
+                <li><i>✓</i>Счёт для юрлиц и ИП</li>
+                <?php else: ?>
                 <li><i>✓</i>Регистрация кассы в ФНС и подключение к ОФД</li>
                 <li><i>✓</i>Настройка обмена с 1С</li>
                 <li><i>✓</i>Счёт и закрывающие документы для юрлиц</li>
+                <?php endif; ?>
             </ul>
             <a class="ym-promo ym-promo--blue" href="/cloud/">
                 <span class="ym-promo__t">1С в облаке</span>
                 <span class="ym-promo__s">Работайте в 1С из браузера — без сервера и установки</span>
                 <span class="ym-promo__go">Подробнее →</span>
             </a>
-            <?php if (!empty($G['forms']['question'])): ?>
+            <?php if (!empty($G['forms']['question']) && !$gmcLicOn): ?>
                 <button type="button" class="ym-promo ym-promo--dark animate-load" data-event="jqm" data-param-id="<?= (int)$G['forms']['question'] ?>" data-name="question" data-gm-msg="Интересует касса под ключ: подбор оборудования, регистрация, настройка маркировки и ЕГАИС.">
                     <span class="ym-promo__t">Касса под ключ</span>
                     <span class="ym-promo__s">Подберём оборудование, зарегистрируем и настроим маркировку и ЕГАИС</span>
