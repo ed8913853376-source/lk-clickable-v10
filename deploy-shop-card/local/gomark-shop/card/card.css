@@ -423,3 +423,46 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
 @media (max-width:1279px){.gmc--m .ym-acts{gap:18px}}
 .gmc--m .ym-acts{gap:20px;flex-wrap:nowrap;white-space:nowrap}
 .gmc--m .ym-act{font-size:14px;white-space:nowrap;flex:none}
+
+/* ===== v8: финальная адаптация по ширинам (1920 / 1440 / 1280 / 1024 / 820 / 375 / 320) ===== */
+.gmc--m .ym-keys>div.is-long>dd{cursor:pointer}
+.gmc--m .ym-keys dt{flex-shrink:1;min-width:0}
+.gmc--m .ym-keys dd{min-width:0;overflow-wrap:anywhere}
+/* ноутбук 1024–1279: миниатюры прячем (листается точками), фото и описание пополам */
+@media (max-width:1279px) and (min-width:1024px){
+  .gmc--m .ym-top{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 24px}
+  .gmc--m .ym-thumbs{display:none}
+  .gmc--m .ym-top>.ym-gallery,.gmc--m .ym-top>.ym-gallery:first-child{grid-column:auto;aspect-ratio:1}
+  .gmc--m .ym-dots{display:flex}
+  .gmc--m .ym-info{padding-left:0}
+  .gmc--m .ym-h1{font-size:19px;line-height:24px}
+  .gmc--m .ym-btn{font-size:15px!important}
+}
+/* планшет 768–1023: фото | описание, ниже блок покупки на всю ширину */
+@media (max-width:1023px) and (min-width:768px){
+  .gmc--m .ym-top{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 24px}
+  .gmc--m .ym-thumbs{display:none}
+  .gmc--m .ym-top>.ym-gallery,.gmc--m .ym-top>.ym-gallery:first-child{grid-column:auto;aspect-ratio:1;position:sticky;top:96px}
+  .gmc--m .ym-dots{display:flex}
+  .gmc--m .ym-info{padding-left:0}
+  .gmc--m .ym-acts{justify-content:flex-end}
+  .gmc--m .ym-aside{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gmc--m .ym-act span{display:inline}
+}
+/* телефон: кнопки покупки только в нижней полосе, «Рекомендуем» — 6 товаров */
+@media (max-width:767px){
+  .gmc--m .ym-btns{display:none!important}
+  .gmc--m .ym-recs__grid>.ym-card:nth-child(n+7){display:none}
+  .gmc--m .ym-acts{justify-content:space-between;gap:8px}
+  .gmc--m .ym-act span{display:inline}
+  .gmc--m .ym-keys dt{max-width:50%}
+  .gmc--m .ym-price b{font-size:26px}
+}
+@media (max-width:359px){
+  .gmc--m .ym-act span{font-size:13px}
+  .gmc--m .ym-acts{gap:4px}
+  .gmc--m .ym-act{gap:4px}
+  .gmc--m .ym-act .ym-ico{width:20px;height:20px}
+  .ym-bar .ym-btn{font-size:14px!important;padding:0 8px!important}
+  .gmc--m .ym-h1{font-size:17px;line-height:22px}
+}

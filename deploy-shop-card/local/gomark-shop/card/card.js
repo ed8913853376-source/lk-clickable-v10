@@ -211,7 +211,7 @@
       });
     });
     // длинные значения характеристик
-    root.addEventListener('click', function (e) { var x = e.target.closest('[data-ym-expand]'); if (x) x.parentElement.classList.toggle('is-open'); });
+    root.addEventListener('click', function (e) { var x = e.target.closest('[data-ym-expand]') || e.target.closest('.is-long > dd'); if (x) x.parentElement.classList.toggle('is-open'); });
     // все характеристики
     var sAll = root.querySelector('[data-ym-specs-all]'), specs = root.querySelector('[data-ym-specs]');
     if (sAll && specs) sAll.addEventListener('click', function () { var on = specs.classList.toggle('is-all'); sAll.textContent = on ? 'Свернуть' : 'Все характеристики'; });
