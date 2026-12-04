@@ -29,3 +29,8 @@
 .gmh-rate__go{margin-left:4px;height:32px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
 .gmh-rate:hover .gmh-rate__go{background:rgba(255,255,255,.32)}
 @media (max-width:1299px){.gmh-rate__go{display:none}}
+/* спокойнее: мягче градиент, без свечения, блик слабее и реже */
+.gmh-rate{background:linear-gradient(120deg,#ff7a45 0%,#f2557f 100%)!important;box-shadow:none!important}
+.gmh-rate:hover{transform:none;box-shadow:0 2px 8px rgba(0,0,0,.08)!important;filter:brightness(1.03)}
+.gmh-rate::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);animation-duration:9s}
+.gmh-rate__star{box-shadow:none}
