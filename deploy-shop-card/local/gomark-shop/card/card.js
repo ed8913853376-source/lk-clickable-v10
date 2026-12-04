@@ -133,8 +133,9 @@
       var tick = function () {
         var r = (root.querySelector('.ym-top') || buy).getBoundingClientRect();
         var off = headerBottom();
-        sticky.style.top = off + 'px';
         var on = r.bottom < off + 10 && root.getBoundingClientRect().bottom > 200;
+        // пока полоса спрятана, она стоит у самого верха — иначе при сдвиге вверх её край выглядывает над шапкой
+        sticky.style.top = (on || window.innerWidth < 768) ? off + 'px' : '0px';
         sticky.classList.toggle('is-on', on);
         document.body.classList.toggle('gmc-bar-on', on && window.innerWidth >= 768);
       };
@@ -294,6 +295,15 @@
     }
   }
 
-  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); }); }
+  /* тестовый режим: переходы по товарам из карточки сохраняют ?gmcard=N */
+  function keepGmcard() {
+    var m = location.search.match(/[?&]gmcard=(\d)/); if (!m) return;
+    document.querySelectorAll('.gmc a[href]').forEach(function (a) {
+      var h = a.getAttribute('href'); if (!h || h.charAt(0) !== '/' || h.indexOf('/catalog/') < 0 || /gmcard=/.test(h)) return;
+      a.setAttribute('href', h + (h.indexOf('?') < 0 ? '?' : '&') + 'gmcard=' + m[1]);
+    });
+  }
+
+  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); }); keepGmcard(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

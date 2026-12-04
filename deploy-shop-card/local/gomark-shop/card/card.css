@@ -482,7 +482,7 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
 .gmc--m .ym-keys--full>div.is-long dd{white-space:normal;max-width:60%;overflow:visible;text-overflow:clip;cursor:default}
 .gmc--m .ym-keys--full .ym-more-v{display:none}
 .gmc--m .ym-keys--full>div{align-items:flex-end}
-.ym-bar{transition:transform .2s,top .15s}
+.ym-bar{transition:transform .2s}
 .ym-bar,.gmc-sticky.ym-bar{z-index:3050}
 @media (max-width:767px){.ym-bar,.ym-bar.is-on{z-index:3050}}
 .gmc--m{isolation:isolate}
