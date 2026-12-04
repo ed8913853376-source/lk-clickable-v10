@@ -119,17 +119,27 @@
         var b = e.target.closest('[data-gmc-add]');
         if (b) { e.preventDefault(); var t = root.querySelector('[data-gmc-buy] [data-gmc-add]'); if (t) t.click(); }
       });
+      // нижний край закреплённой шапки сайта (верхняя строка Аспро + плавающая шапка)
+      var headerBottom = function () {
+        var off = 0;
+        document.querySelectorAll('#headerfixed, #headerfixed .header__inner, .header__top-part, .header-fixed').forEach(function (h) {
+          var cs = getComputedStyle(h); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return;
+          var p = h, fixed = false; while (p && p !== document.body) { var ps = getComputedStyle(p).position; if (ps === 'fixed' || ps === 'sticky') { fixed = true; break; } p = p.parentElement; }
+          if (!fixed) return;
+          var hr = h.getBoundingClientRect(); if (hr.height > 0 && hr.top <= 2 && hr.bottom > 0 && hr.bottom < 200) off = Math.max(off, hr.bottom);
+        });
+        return Math.round(off);
+      };
       var tick = function () {
         var r = (root.querySelector('.ym-top') || buy).getBoundingClientRect();
-        var hdr = document.querySelector('#headerfixed.fixed, #headerfixed.show, .header-fixed.show');
-        var off = 0; if (hdr) { var hr = hdr.getBoundingClientRect(); if (hr.bottom > 0 && hr.top >= -2) off = hr.bottom; }
+        var off = headerBottom();
         sticky.style.top = off + 'px';
         sticky.classList.toggle('is-on', r.bottom < off + 10 && root.getBoundingClientRect().bottom > 200);
       };
       var raf = 0, follow = function () { tick(); if (Date.now() < followUntil) raf = requestAnimationFrame(follow); else raf = 0; }, followUntil = 0;
       var onScroll = function () { followUntil = Date.now() + 600; if (!raf) raf = requestAnimationFrame(follow); };
       window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); tick();
-      root.__gmcTopOffset = function () { var hdr = document.querySelector('#headerfixed.fixed, #headerfixed.show, .header-fixed.show'); var off = 0; if (hdr) { var hr = hdr.getBoundingClientRect(); if (hr.bottom > 0) off = hr.bottom; } return Math.max(off, 72) + sticky.offsetHeight + 16; };
+      root.__gmcTopOffset = function () { return Math.max(headerBottom(), 72) + sticky.offsetHeight + 24; };
       // цена/кнопки полосы обновляются вместе с карточкой
       var origPaint = paint; paint = function () { origPaint(); var p = sticky.querySelector('[data-gmc-price]'); if (p && cur) p.textContent = cur.price > 0 ? money(cur.price) : 'Цена по запросу';
         sticky.querySelectorAll('[data-gmc-ocb]').forEach(function (b) { b.setAttribute('data-id', cur.id); }); };
