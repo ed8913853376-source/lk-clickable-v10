@@ -551,3 +551,12 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
   /* звёзды и «купили» — под названием, а не над фото */
   .gmc--m .ym-rate{order:2;margin:6px 0 0}
 }
+
+/* отзывы «Сотбит» в «Отзывы и вопросы» */
+.gmc--m .ym-rvsum{display:flex;align-items:center;gap:8px;margin:6px 0 14px;font-size:14px;color:var(--mute)}
+.gmc--m .ym-rvsum b{font-size:28px;line-height:1;color:#161616;font-weight:700}
+.gmc--m .ym-rvsum .ym-stars{font-size:18px}
+.gmc--m .ym-rv-slot:empty{display:none}
+.gmc--m .ym-rv-slot .reviews{margin:0!important;padding:0!important;max-width:none!important}
+.gmc--m .ym-rv-slot .btn-reviews--main{display:none!important} /* своя кнопка «Написать отзыв» уже есть в заголовке */
+.gmc--m .ym-rv-slot .wrapper__statistic{background:var(--tile);border-radius:20px;padding:16px!important;margin-bottom:16px!important}

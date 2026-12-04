@@ -306,6 +306,40 @@
   }
 
   /* тестовый режим: переходы по товарам из карточки сохраняют ?gmcard=N */
+  /* отзывы «Сотбит»: перенос блока в «Отзывы и вопросы», рейтинг, кнопки «Написать отзыв» */
+  function initReviews(root) {
+    var src = document.getElementById('gmc-rv-src'), slot = root.querySelector('[data-ym-rv-slot]');
+    var dataEl = document.getElementById('gmc-rv-data'), rv = { avg: 0, count: 0 };
+    try { if (dataEl) rv = JSON.parse(dataEl.textContent) || rv; } catch (e) {}
+    var plural = function (n, a, b, c) { n = Math.abs(n) % 100; var m = n % 10; if (n > 10 && n < 20) return c; if (m > 1 && m < 5) return b; return m === 1 ? a : c; };
+    var fill = rv.count ? Math.round(rv.avg / 5 * 100) + '%' : '0%', val = rv.count ? String(rv.avg.toFixed(1)).replace('.', ',') : '—';
+    var cnt = rv.count ? rv.count + ' ' + plural(rv.count, 'отзыв', 'отзыва', 'отзывов') : 'Пока нет оценок';
+    root.querySelectorAll('[data-ym-rv-fill]').forEach(function (e) { e.style.width = fill; });
+    root.querySelectorAll('[data-ym-rv-val]').forEach(function (e) { e.textContent = val; });
+    root.querySelectorAll('[data-ym-rv-cnt]').forEach(function (e) { e.textContent = cnt; });
+    /* строка под названием */
+    var top = root.querySelector('.ym-info .ym-rate .ym-rate__a, .ym-rate__a');
+    if (top && rv.count) {
+      var on = top.querySelector('.ym-stars__on'); if (on) on.style.width = fill;
+      Array.prototype.slice.call(top.childNodes).forEach(function (n) { if (n.nodeType === 1 && !n.classList.contains('ym-stars')) n.remove(); else if (n.nodeType === 3 && n.textContent.trim()) n.remove(); });
+      var b = document.createElement('b'); b.textContent = val; top.appendChild(b);
+      var s = document.createElement('span'); s.textContent = '(' + rv.count + ')'; top.appendChild(s);
+    }
+    if (src && slot) {
+      var block = src.querySelector('#reviews') || src.querySelector('.reviews');
+      if (block) { slot.appendChild(block); }
+      while (src.firstChild) document.body.appendChild(src.firstChild); /* окно добавления отзыва и скрипты — в body */
+      src.remove();
+      var empty = root.querySelector('[data-ym-rv-empty]'); if (empty && rv.count) empty.hidden = true;
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ym-write]'); if (!b) return;
+    var sb = document.querySelector('.btn-reviews--main');
+    if (!sb) return; /* нет Сотбита — откроется обычная форма отзыва */
+    e.preventDefault(); e.stopImmediatePropagation();
+    sb.click();
+  }, true);
   /* копирование артикула */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ym-copy]'); if (!b) return;
@@ -345,6 +379,6 @@
     });
   }
 
-  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); }); keepGmcard(); }
+  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); }); keepGmcard(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

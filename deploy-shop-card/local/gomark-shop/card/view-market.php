@@ -137,14 +137,19 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
             <section class="ym-sec ym-row" id="gmc-reviews">
                 <div class="ym-row__h">
                     <h2 class="ym-h2">Отзывы и вопросы</h2>
-                    <div class="ym-rate"><b>—</b><span class="ym-stars" aria-hidden="true">★★★★★</span><small>Пока нет оценок</small></div>
+                    <div class="ym-rvsum" data-ym-rvsum>
+                        <b data-ym-rv-val>—</b>
+                        <span class="ym-stars" aria-hidden="true"><span class="ym-stars__on" data-ym-rv-fill style="width:0%">★★★★★</span>★★★★★</span>
+                        <small data-ym-rv-cnt>Пока нет оценок</small>
+                    </div>
                     <div class="ym-rate__btns">
-                        <?= gmcFormBtn($G, 'Написать отзыв', 'ym-pill', 'feedback') ?>
+                        <?= str_replace('class="ym-pill', 'data-ym-write class="ym-pill', gmcFormBtn($G, 'Написать отзыв', 'ym-pill', 'feedback')) ?>
                         <?= gmcFormBtn($G, 'Задать вопрос', 'ym-pill') ?>
                     </div>
                 </div>
                 <div class="ym-row__c">
-                    <div class="ym-empty">
+                    <div class="ym-rv-slot" data-ym-rv-slot></div>
+                    <div class="ym-empty" data-ym-rv-empty>
                         <b>Купили этот товар?</b>
                         <p>Расскажите, как он работает у вас: отзыв поможет другим выбрать кассу. Вопросы по подключению и настройке — отвечаем в рабочее время.</p>
                     </div>
@@ -193,7 +198,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                 </div>
             <?php endif; ?>
             <?php if (!empty($G['forms']['feedback'])): ?>
-                <button type="button" class="ym-bonus animate-load" data-event="jqm" data-param-id="<?= (int)$G['forms']['feedback'] ?>" data-name="feedback">
+                <button type="button" class="ym-bonus animate-load" data-ym-write data-event="jqm" data-param-id="<?= (int)$G['forms']['feedback'] ?>" data-name="feedback">
                     <span class="ym-bonus__v">500<i aria-hidden="true">Б</i></span>
                     <span class="ym-bonus__t"><b>Баллы за отзыв</b><small>После покупки — начислим после проверки отзыва</small></span>
                     <span class="ym-bonus__go" aria-hidden="true">›</span>
