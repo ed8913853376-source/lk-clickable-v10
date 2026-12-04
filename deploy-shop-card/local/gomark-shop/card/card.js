@@ -338,6 +338,13 @@
     var sb = document.querySelector('.btn-reviews--main');
     if (!sb) return; /* нет Сотбита — откроется обычная форма отзыва */
     e.preventDefault(); e.stopImmediatePropagation();
+    var A = window.SA_ReviewsAdd;
+    if (A && A.canAddReview === false) { /* правила Сотбита не дают оставить отзыв — показываем причину */
+      var n = document.createElement('div'); n.textContent = A.canAddReviewError || 'Сейчас нельзя оставить отзыв';
+      n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,520px);text-align:center;background:#161616;color:#fff;padding:12px 18px;border-radius:12px;z-index:3300;font-size:14px;line-height:19px';
+      document.body.appendChild(n); setTimeout(function () { n.remove(); }, 4000);
+      return;
+    }
     sb.click();
   }, true);
   /* копирование артикула */
