@@ -1,0 +1,8 @@
+/* GOMARK: верхняя строка шапки — одинаковая во всех разделах (главная, Магазин, Cloud, Soft, Consulting, кабинет) */
+.header__top-part .line-block__item:has(.theme-selector),.header .line-block__item:has(> .theme-selector),.header .theme-selector{display:none!important}
+/* баланс лицевого счёта */
+.gmh-bal{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:rgba(0,0,0,.05);font-size:13px;line-height:1;color:#161616!important;text-decoration:none!important;white-space:nowrap}
+.gmh-bal:hover{background:rgba(0,0,0,.09)}
+.gmh-bal svg{flex:none;opacity:.7}
+.gmh-bal b{font-weight:600}
+.theme-dark .gmh-bal,[data-theme=dark] .gmh-bal{background:rgba(255,255,255,.1);color:#fff!important}

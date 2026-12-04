@@ -9,14 +9,7 @@
 .gmh-rate__t b{font-size:14px;font-weight:500}
 .gmh-rate__t small{font-size:12px;color:rgba(22,22,22,.55)}
 @media (max-width:1199px){.gmh-rate__t small{display:none}}
-/* баланс лицевого счёта в верхней строке */
-.gmh-bal{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:rgba(0,0,0,.05);font-size:13px;line-height:1;color:#161616!important;text-decoration:none!important;white-space:nowrap}
-.gmh-bal:hover{background:rgba(0,0,0,.09)}
-.gmh-bal svg{flex:none;opacity:.7}
-.gmh-bal b{font-weight:600}
 
-/* переключатель светлой/тёмной темы в шапке магазина не нужен */
-.header__top-part .line-block__item:has(.theme-selector),.header .line-block__item:has(> .theme-selector),.header .theme-selector{display:none!important}
 /* плашка магазина ярче: градиент, белый текст, блик */
 .gmh-rate{position:relative;overflow:hidden;height:48px;padding:0 8px 0 6px;gap:10px;border-radius:14px;background:linear-gradient(120deg,#ff5a1f 0%,#ff2f6d 55%,#b83cff 100%)!important;color:#fff!important;box-shadow:0 6px 18px rgba(255,64,90,.28);transition:transform .15s,box-shadow .15s}
 .gmh-rate:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(255,64,90,.38)}
