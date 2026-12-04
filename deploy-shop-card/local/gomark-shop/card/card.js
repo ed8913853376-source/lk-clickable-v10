@@ -300,6 +300,18 @@
   }
 
   /* тестовый режим: переходы по товарам из карточки сохраняют ?gmcard=N */
+  /* текст в форму вопроса для кнопок «Рассчитать доставку» и «Касса под ключ» */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-gm-msg]'); if (!b) return;
+    var msg = b.getAttribute('data-gm-msg'), tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var w = Array.prototype.find.call(document.querySelectorAll('.jqmWindow'), function (x) { return x.offsetHeight > 0; });
+      var ta = w && w.querySelector('textarea');
+      if (ta) { clearInterval(t); if (!ta.value.trim()) { ta.value = msg; ta.dispatchEvent(new Event('input', { bubbles: true })); } }
+      else if (tries > 40) clearInterval(t);
+    }, 100);
+  }, true);
   function keepGmcard() {
     var m = location.search.match(/[?&]gmcard=(\d)/); if (!m) return;
     document.querySelectorAll('.gmc a[href]').forEach(function (a) {

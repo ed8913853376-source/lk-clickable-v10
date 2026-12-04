@@ -499,3 +499,7 @@ body.gmc-scrolled .header__top-part{background:#fff!important;box-shadow:0 -60px
 @media (max-width:1023px){.gmc--m .ym-arrow{display:flex;right:4px}.gmc--m .ym-arrow--prev{left:4px;right:auto}}
 @media (hover:none){.gmc--m .ym-arrow{display:none!important}}
 .gmc--m .ym-noph{display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(22,22,22,.35);font-size:13px}
+
+/* липкая панель ниже окон Aspro (затемнение 2999, окно 3000) и мобильного меню (3002) */
+.ym-bar,.gmc-sticky.ym-bar,.ym-bar.is-on{z-index:2990!important}
+@media (max-width:767px){.ym-bar,.ym-bar.is-on{z-index:2990!important}}

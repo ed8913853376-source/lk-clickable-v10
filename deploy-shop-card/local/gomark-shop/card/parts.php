@@ -115,12 +115,12 @@ if (!function_exists('gmcE')) {
         return '<button type="button" class="gmc-btn gmc-btn--sec animate-load ' . $cls . '" data-event="jqm" data-name="ocb" data-param-form_id="ocb" data-id="' . (int)$o['id'] . '" data-gmc-ocb>Купить в 1 клик</button>';
     }
 
-    function gmcFormBtn(array $G, $text, $cls = 'gmc-link', $form = 'question')
+    function gmcFormBtn(array $G, $text, $cls = 'gmc-link', $form = 'question', $msg = '')
     {
         if (empty($G['forms'][$form])) {
             return '';
         }
-        return '<button type="button" class="' . $cls . ' animate-load" data-event="jqm" data-param-id="' . (int)$G['forms'][$form] . '" data-name="' . gmcE($form) . '">' . $text . '</button>';
+        return '<button type="button" class="' . $cls . ' animate-load" data-event="jqm" data-param-id="' . (int)$G['forms'][$form] . '" data-name="' . gmcE($form) . '"' . ($msg !== '' ? ' data-gm-msg="' . gmcE($msg) . '"' : '') . '>' . $text . '</button>';
     }
 
     function gmcSpecs(array $props, $cls = '')

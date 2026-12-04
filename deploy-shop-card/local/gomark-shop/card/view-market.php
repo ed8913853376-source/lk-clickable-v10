@@ -192,7 +192,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                     <?php if ($G['deliv']['tk']): ?><li><b>По России</b> — <?= gmcE(implode(', ', array_slice($G['deliv']['tk'], 0, 6))) ?></li><?php endif; ?>
                     <li><b>Подключение</b> — регистрация в ФНС, настройка с 1С</li>
                 </ul>
-                <?= gmcFormBtn($G, '<i aria-hidden="true">⌖</i><span>Рассчитать доставку в ваш город<small>Ответим с ценой и сроком</small></span>', 'ym-addr') ?>
+                <?= gmcFormBtn($G, '<i aria-hidden="true">⌖</i><span>Рассчитать доставку в ваш город<small>Ответим с ценой и сроком</small></span>', 'ym-addr', 'question', 'Рассчитайте, пожалуйста, доставку товара «' . $G['name'] . '» в мой город: ') ?>
                 <?php if ($G['warranty']): ?><div class="ym-tile__foot"><span>Гарантия производителя</span><span><?= gmcE($G['warranty']) ?></span></div><?php endif; ?>
             </div>
             <?php if ($G['pay']): ?>
@@ -220,7 +220,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                 <span class="ym-promo__go">Подробнее →</span>
             </a>
             <?php if (!empty($G['forms']['question'])): ?>
-                <button type="button" class="ym-promo ym-promo--dark animate-load" data-event="jqm" data-param-id="<?= (int)$G['forms']['question'] ?>" data-name="question">
+                <button type="button" class="ym-promo ym-promo--dark animate-load" data-event="jqm" data-param-id="<?= (int)$G['forms']['question'] ?>" data-name="question" data-gm-msg="Интересует касса под ключ: подбор оборудования, регистрация, настройка маркировки и ЕГАИС.">
                     <span class="ym-promo__t">Касса под ключ</span>
                     <span class="ym-promo__s">Подберём оборудование, зарегистрируем и настроим маркировку и ЕГАИС</span>
                     <span class="ym-promo__go">Оставить заявку →</span>
