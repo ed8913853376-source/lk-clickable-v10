@@ -1,6 +1,7 @@
 /* GOMARK SHOP: шапка магазина. Колокольчик, кабинет и корзина есть в верхней строке — во второй строке их убираем */
 .header__main-part .gm-bell-host,
-.header__main-part .line-block__item:has(> .header-cart){display:none!important}
+.header__main-part .line-block__item:has(> .header-cart),
+.header__main-part .line-block__item:has(> .header-cabinet){display:none!important}
 /* рейтинг магазина на освободившемся месте */
 .gmh-rate{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 10px;border-radius:12px;background:#f5f5f5;color:#161616!important;text-decoration:none!important;cursor:pointer;border:0;font:inherit;white-space:nowrap}
 .gmh-rate:hover{background:#ececec}

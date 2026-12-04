@@ -56,9 +56,14 @@ $skip = [
     'MINIMUM_PRICE', 'MAXIMUM_PRICE', 'STORES_FILTER', 'FILES', 'KOD_POSTAVSHCHIKA', 'BLOG_POST_ID',
     'CML2_TRAITS', 'CML2_TAXES', 'CML2_BASE_UNIT', 'SSYLKA_NA_SAYT', 'NAIMENOVANIE_PROIZVODITELYA',
     'MORE_PHOTO', 'POPUP_VIDEO', 'CML2_ATTRIBUTES', 'HIT', 'IN_STOCK', 'LINK_REGION', 'VIDEO', 'VIDEO_YOUTUBE',
+    /* служебные: оформление Аспро, витрина mag1c, шаблон карточки, дубль производителя */
+    'style_fon', 'style_fon_for_photo', 'BNR_TOP_BG', 'NOMER_TELEFONA', 'GM_CARD', 'BRAND',
+    'ZNACHOK_NA_VEB_VITRINE_MAG1C', 'ISKLYUCHIT_IZ_PUBLIKATSII_NA_VEB_VITRINE_MAG1C',
+    'ZNACHOK_NA_VEB_VITRINE_MAG1C_DEYSTVUET_DO', 'POYASNENIE_K_ZNACHKU_NA_VEB_VITRINE_MAG1C',
+    'EXTENDED_REVIEWS_COUNT', 'EXTENDED_REVIEWS_RAITING', 'vote_count', 'vote_sum', 'rating',
 ];
 $articleCodes = ['CML2_ARTICLE1', 'CML2_ARTICLE', 'ARTICLE', 'ARTIKUL'];
-$brandCodes = ['CML2_MANUFACTURER', 'BREND', 'BRAND_NAME'];
+$brandCodes = ['CML2_MANUFACTURER', 'BREND', 'BRAND_NAME', 'BRAND'];
 $props = [];
 $pr = CIBlockElement::GetProperty($IB, $ID, ['sort' => 'asc'], []);
 while ($p = $pr->Fetch()) {
