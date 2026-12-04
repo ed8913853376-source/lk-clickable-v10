@@ -21,7 +21,7 @@ foreach ($gmcLic['rows'] as $r) {
                     <span class="ym-lic__tags">
                         <?php if (!empty($r['best'])): ?><em class="ym-lic__best">Выгодно</em><?php endif; ?>
                         <?php if ($hasKind && $r['kind'] !== ''): ?><span><?= gmcE($r['kind']) ?></span><?php endif; ?>
-                        <?php if ($r['life']): ?><span>Без срока</span><?php elseif ($r['months'] > 0): ?><span><?= $r['months'] ?> <?= gmcPlural($r['months'], 'месяц', 'месяца', 'месяцев') ?></span><?php endif; ?>
+                        <?php if ($r['termOnly']): ?><?php elseif ($r['life']): ?><span>Без срока</span><?php elseif ($r['months'] > 0): ?><span><?= $r['months'] ?> <?= gmcPlural($r['months'], 'месяц', 'месяца', 'месяцев') ?></span><?php endif; ?>
                     </span>
                 </div>
                 <div class="ym-lic__pm">

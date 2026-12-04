@@ -6,6 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 $G = &$arResult['GM'];
+require_once __DIR__ . '/parts.php';
 
 $gmcLic = ['rows' => [], 'min' => 0, 'monthly' => false];
 $ids = [];
@@ -44,6 +45,21 @@ foreach ($G['offers'] as $i => $o) {
     } elseif (preg_match('/upgrade|переход/iu', $nm . ' ' . $label)) {
         $kind = 'Переход';
     }
+    /* «12 Мес» → «12 месяцев», «LifeTime/бессрочная» → «Бессрочная» */
+    $termOnly = false;
+    if ($life && preg_match('/^\s*(lifetime\s*\/?\s*)?бессрочн\S*\s*$/iu', $label)) {
+        $label = 'Бессрочная';
+        $termOnly = true;
+    } elseif ($months > 0 && preg_match('/^\s*\d+\s*(мес\S*|month\S*)\s*$/iu', $label)) {
+        $label = $months . ' ' . gmcPlural($months, 'месяц', 'месяца', 'месяцев');
+        $termOnly = true;
+    } else {
+        $label = preg_replace_callback('/(\d+)\s*Мес\b\.?/u', static function ($m) {
+            return $m[1] . ' ' . gmcPlural((int)$m[1], 'месяц', 'месяца', 'месяцев');
+        }, $label);
+        $label = preg_replace('/^Продлен\b(?!ие)/u', 'Продление', $label);
+        $label = mb_strtoupper(mb_substr($label, 0, 1)) . mb_substr($label, 1);
+    }
     if ($months === 1 && $o['price'] > 0) {
         $base1 = (float)$o['price'];
     }
@@ -58,6 +74,7 @@ foreach ($G['offers'] as $i => $o) {
         'base' => (float)$o['base'],
         'auth' => (float)($o['auth'] ?? 0),
         'avail' => (bool)$o['avail'],
+        'termOnly' => $termOnly,
     ];
     if ($o['price'] > 0 && ($gmcLic['min'] === 0 || $o['price'] < $gmcLic['min'])) {
         $gmcLic['min'] = (float)$o['price'];
