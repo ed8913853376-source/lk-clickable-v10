@@ -614,3 +614,4 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
 #review_add__modal .review_add__close{color:rgba(22,22,22,.5)}
 .swal2-popup{font-family:"G4 Plex","IBM Plex Sans",Arial,sans-serif!important;border-radius:20px!important}
 .swal2-styled.swal2-confirm{background:#0f62fe!important;border-radius:12px!important}
+#review_add__modal .review_add__star-icon--filled{background:#ffb800!important;-webkit-mask:url(/bitrix/components/sotbit/rvw.reviews.add/templates/.default/images/star-fill.svg) center/contain no-repeat;mask:url(/bitrix/components/sotbit/rvw.reviews.add/templates/.default/images/star-fill.svg) center/contain no-repeat}
