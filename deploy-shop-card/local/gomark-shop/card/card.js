@@ -134,7 +134,9 @@
         var r = (root.querySelector('.ym-top') || buy).getBoundingClientRect();
         var off = headerBottom();
         sticky.style.top = off + 'px';
-        sticky.classList.toggle('is-on', r.bottom < off + 10 && root.getBoundingClientRect().bottom > 200);
+        var on = r.bottom < off + 10 && root.getBoundingClientRect().bottom > 200;
+        sticky.classList.toggle('is-on', on);
+        document.body.classList.toggle('gmc-bar-on', on && window.innerWidth >= 768);
       };
       var raf = 0, follow = function () { tick(); if (Date.now() < followUntil) raf = requestAnimationFrame(follow); else raf = 0; }, followUntil = 0;
       var onScroll = function () { followUntil = Date.now() + 600; if (!raf) raf = requestAnimationFrame(follow); };
