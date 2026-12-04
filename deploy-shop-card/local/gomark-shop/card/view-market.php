@@ -80,12 +80,13 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                         <div class="ym-rail" data-ym-rail>
                             <?php foreach ($G['rail'] as $it): ?>
                                 <a class="ym-card" href="<?= gmcE($it['url']) ?>">
-                                    <span class="ym-card__ph"><?php if ($it['img']): ?><img src="<?= gmcE($it['img']) ?>" alt="" loading="lazy"><?php endif; ?></span>
+                                    <span class="ym-card__ph"><?php if ($it['img']): ?><img src="<?= gmcE($it['img']) ?>" alt="" loading="lazy"><?php else: ?><span class="ym-noph"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>Нет фото</span><?php endif; ?></span>
                                     <b><?= $it['price'] > 0 ? 'от ' . gmcMoney($it['price']) : 'Цена по запросу' ?></b>
                                     <span class="ym-card__t"><?= gmcE($it['name']) ?></span>
                                 </a>
                             <?php endforeach; ?>
                         </div>
+                        <button type="button" class="ym-arrow ym-arrow--prev" data-ym-rail-prev aria-label="Назад" hidden>‹</button>
                         <button type="button" class="ym-arrow" data-ym-rail-next aria-label="Дальше">›</button>
                     </div>
                 </section>
@@ -234,7 +235,7 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
             <div class="ym-recs__grid">
                 <?php foreach ($G['recs'] as $it): ?>
                     <a class="ym-card" href="<?= gmcE($it['url']) ?>">
-                        <span class="ym-card__ph"><?php if ($it['img']): ?><img src="<?= gmcE($it['img']) ?>" alt="" loading="lazy"><?php endif; ?></span>
+                        <span class="ym-card__ph"><?php if ($it['img']): ?><img src="<?= gmcE($it['img']) ?>" alt="" loading="lazy"><?php else: ?><span class="ym-noph"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>Нет фото</span><?php endif; ?></span>
                         <b><?= $it['price'] > 0 ? 'от ' . gmcMoney($it['price']) : 'Цена по запросу' ?></b>
                         <span class="ym-card__t"><?= gmcE($it['name']) ?></span>
                     </a>

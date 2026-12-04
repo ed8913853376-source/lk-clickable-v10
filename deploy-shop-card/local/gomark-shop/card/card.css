@@ -491,3 +491,11 @@ body.gmc-bar-on .header__top-part{background:#fff!important;box-shadow:0 1px 0 r
 
 /* при прокрутке верхняя строка меню сплошная: под ней и над ней ничего не просвечивает */
 body.gmc-scrolled .header__top-part{background:#fff!important;box-shadow:0 -60px 0 #fff,0 1px 0 rgba(0,0,0,.06)!important}
+
+/* лента «Ещё может подойти»: стрелки с обеих сторон, заглушка без фото */
+.gmc--m .ym-arrow{z-index:2;cursor:pointer;border:0;color:#161616}
+.gmc--m .ym-arrow--prev{right:auto;left:-20px}
+.gmc--m .ym-arrow:hover{box-shadow:0 4px 14px rgba(0,0,0,.22)}
+@media (max-width:1023px){.gmc--m .ym-arrow{display:flex;right:4px}.gmc--m .ym-arrow--prev{left:4px;right:auto}}
+@media (hover:none){.gmc--m .ym-arrow{display:none!important}}
+.gmc--m .ym-noph{display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(22,22,22,.35);font-size:13px}

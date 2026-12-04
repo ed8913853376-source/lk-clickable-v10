@@ -301,13 +301,25 @@ if ($secId) {
         ['ID', 'IBLOCK_ID', 'NAME', 'DETAIL_PAGE_URL', 'PREVIEW_PICTURE', 'DETAIL_PICTURE', 'PROPERTY_MINIMUM_PRICE']
     );
     while ($e = $r->GetNext()) {
+        $pic = $e['PREVIEW_PICTURE'] ?: $e['DETAIL_PICTURE'];
+        if (!$pic) { /* нет своей картинки: доп. фото товара, затем фото первого предложения */
+            $mp = CIBlockElement::GetProperty($IB, $e['ID'], ['sort' => 'asc'], ['CODE' => 'MORE_PHOTO'])->Fetch();
+            if ($mp && $mp['VALUE']) { $pic = $mp['VALUE']; }
+        }
+        if (!$pic) {
+            $of = CIBlockElement::GetList(['SORT' => 'ASC', 'ID' => 'ASC'], ['IBLOCK_ID' => 54, 'PROPERTY_907' => $e['ID'], 'ACTIVE' => 'Y', [
+                'LOGIC' => 'OR', ['!PREVIEW_PICTURE' => false], ['!DETAIL_PICTURE' => false]]], false, ['nTopCount' => 1], ['ID', 'PREVIEW_PICTURE', 'DETAIL_PICTURE'])->Fetch();
+            if ($of) { $pic = $of['PREVIEW_PICTURE'] ?: $of['DETAIL_PICTURE']; }
+        }
         $GM['rail'][] = [
             'name' => $e['~NAME'],
             'url' => $e['~DETAIL_PAGE_URL'],
-            'img' => $gmImg($e['PREVIEW_PICTURE'] ?: $e['DETAIL_PICTURE'], 400, 400),
+            'img' => $pic ? $gmImg($pic, 400, 400) : '',
             'price' => (float)$e['PROPERTY_MINIMUM_PRICE_VALUE'],
         ];
     }
+    /* товары с фото — вперёд */
+    usort($GM['rail'], static function ($a, $b) { return (int)!$a['img'] - (int)!$b['img']; });
 }
 
 /* ---------- «Рекомендуем»: популярные товары из других разделов ---------- */

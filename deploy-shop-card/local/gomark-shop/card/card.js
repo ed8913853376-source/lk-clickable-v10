@@ -170,10 +170,14 @@
       });
       var to; slides.addEventListener('scroll', function () { clearTimeout(to); to = setTimeout(function () { mark(Math.round(slides.scrollLeft / Math.max(1, slides.clientWidth))); }, 60); }, { passive: true });
     }
-    var rail = root.querySelector('[data-ym-rail]'), next = root.querySelector('[data-ym-rail-next]');
+    var rail = root.querySelector('[data-ym-rail]'), next = root.querySelector('[data-ym-rail-next]'), prev = root.querySelector('[data-ym-rail-prev]');
     if (rail && next) {
-      var upd = function () { next.style.display = (rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 4) ? '' : 'none'; };
+      var upd = function () {
+        next.hidden = !(rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 4);
+        if (prev) prev.hidden = !(rail.scrollLeft > 4);
+      };
       next.addEventListener('click', function () { rail.scrollBy({ left: rail.clientWidth * 0.8, behavior: 'smooth' }); });
+      if (prev) prev.addEventListener('click', function () { rail.scrollBy({ left: -rail.clientWidth * 0.8, behavior: 'smooth' }); });
       rail.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
     }
     function tab(name) {
