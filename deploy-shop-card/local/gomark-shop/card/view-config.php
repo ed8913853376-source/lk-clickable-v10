@@ -72,7 +72,7 @@ $isKkt = (bool)preg_match('/касс|ккт|фискальн|регистрат�
                     <div class="hw-step__h"><?= gmcE($t['name']) ?> — <b data-gmc-cur><?= gmcE($cur) ?></b></div>
                     <div class="hw-opts">
                         <?php foreach ($t['values'] as $v): ?>
-                            <button type="button" class="hw-opt<?= $v === $cur ? ' is-on' : '' ?>" data-gmc-val="<?= gmcE($v) ?>"><span><?= gmcE($v === 'Без' ? 'Без ' . mb_strtolower($t['name']) : $v) ?></span></button>
+                            <button type="button" class="hw-opt<?= $v === $cur ? ' is-on' : '' ?>" data-gmc-val="<?= gmcE($v) ?>"><span><?= gmcE($v === 'Без' ? 'Не нужно' : $v) ?></span></button>
                         <?php endforeach; ?>
                     </div>
                 </div>
