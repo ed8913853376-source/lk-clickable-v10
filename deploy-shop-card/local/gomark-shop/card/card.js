@@ -434,17 +434,17 @@
 
   /* шаблон 3 «Лицензия / ПО»: таблица вариантов, у каждой строки своя корзина */
   function initLicense(root) {
-    if (!root.classList.contains('gmc--lic') || root.__lic) return; root.__lic = 1;
+    if (!root.querySelector('[data-lic]') || root.__lic) return; root.__lic = 1;
     var data = {}; try { data = JSON.parse(root.querySelector('[data-gmc-json]').textContent); } catch (e) {}
     var box = root.querySelector('[data-lic]'); if (!box || !data.addUrl) return;
-    document.body.classList.add('gmc-lic-page');
+    if (root.classList.contains('gmc--lic')) document.body.classList.add('gmc-lic-page');
     var qty = {};
     function go() {
       var off = root.__gmcTopOffset ? root.__gmcTopOffset() : 160; if (window.innerWidth < 768) off = 70;
       window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' });
       box.classList.remove('is-flash'); void box.offsetWidth; box.classList.add('is-flash');
     }
-    root.querySelectorAll('[data-lic-go]').forEach(function (b) { b.addEventListener('click', go); });
+    root.querySelectorAll('[data-lic-go]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); go(); }); });
     // кнопка липкой полосы ведёт к таблице, а не кладёт вариант по умолчанию
     document.addEventListener('click', function (e) {
       var b = e.target.closest('.ym-bar [data-gmc-add], [data-gmc-sticky] [data-gmc-add]');
@@ -499,6 +499,38 @@
     post({ action: 'get' }).then(function (j) { if (j && j.ok && j.items) { Object.keys(j.items).forEach(function (k) { qty[+k] = j.items[k]; }); sync(); } }).catch(function () {});
   }
 
-  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); initLicense(r); }); keepGmcard(); }
+
+  /* шаблон 5 «Конфигуратор»: версии без дерева свойств, скидка в сводке, «Купить» = в корзину и перейти */
+  function initHw(root) {
+    if (!root.classList.contains('gmc--hw') || root.__hw) return; root.__hw = 1;
+    var data = {}; try { data = JSON.parse(root.querySelector('[data-gmc-json]').textContent); } catch (e) {}
+    var m = function (v) { return Math.round(v).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₽'; };
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hw-offer]');
+      if (b && root.__gmcSelect) { root.__gmcSelect(+b.getAttribute('data-hw-offer')); return; }
+      var k = e.target.closest('[data-hw-kit="solo"]');
+      if (k) { root.querySelectorAll('[data-hw-kit]').forEach(function (x) { x.classList.toggle('is-on', x === k); }); return; }
+      var buy = e.target.closest('[data-hw-buy]');
+      if (buy) {
+        var c = root.__gmcCur && root.__gmcCur(); if (!c || !(c.price > 0)) return;
+        buy.disabled = true; buy.textContent = 'Оформляем…';
+        var fd = new FormData(); fd.append('action', 'add'); fd.append('id', c.id); fd.append('q', 1);
+        fd.append('sessid', (window.BX && BX.bitrix_sessid) ? BX.bitrix_sessid() : '');
+        fetch(data.addUrl, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); })
+          .then(function (j) { if (j && j.ok) location.href = data.basketUrl; else { buy.disabled = false; buy.textContent = 'Купить'; } })
+          .catch(function () { buy.disabled = false; buy.textContent = 'Купить'; });
+      }
+    });
+    function upd() {
+      var c = root.__gmcCur && root.__gmcCur(); if (!c) return;
+      var save = (c.base > c.price && c.price > 0) ? c.base - c.price : 0;
+      root.querySelectorAll('[data-hw-save]').forEach(function (e) { e.hidden = !save; var v = e.querySelector('[data-hw-save-v]'); if (v) v.textContent = m(save); });
+      root.querySelectorAll('[data-hw-offer]').forEach(function (b) { b.classList.toggle('is-on', +b.getAttribute('data-hw-offer') === c.id); });
+      root.querySelectorAll('[data-hw-buy]').forEach(function (b) { b.disabled = !(c.price > 0); });
+    }
+    root.addEventListener('gmc:offer', upd); upd();
+  }
+
+  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); initLicense(r); initHw(r); }); keepGmcard(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
