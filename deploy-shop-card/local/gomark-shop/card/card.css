@@ -540,8 +540,13 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
   .ym-bar [data-gmc-add]:not(.is-done) .ym-bar__btxt{display:none}
   .ym-bar [data-gmc-add] .ym-bar__bp{display:inline;font-size:17px;font-weight:700;white-space:nowrap}
   .ym-bar [data-gmc-add].is-done .ym-bar__btxt{font-size:14px}
-  /* на карточке не нужна строка «‹ Онлайн-кассы» над товаром */
-  body:has(.gmc--m) .page-top-info{display:none!important}
+  /* хлебные крошки на карточке — вся цепочка в одну строку с прокруткой (вместо одной ссылки «‹ Онлайн-кассы») */
+  body:has(.gmc--m) .page-top-info .page-top{padding-top:8px!important;padding-bottom:6px!important;min-height:0!important}
+  body:has(.gmc--m) .page-top-info .breadcrumbs{display:flex!important;align-items:center;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:none;line-height:16px!important}
+  body:has(.gmc--m) .page-top-info .breadcrumbs::-webkit-scrollbar{display:none}
+  body:has(.gmc--m) .page-top-info .breadcrumbs>*{display:inline-flex!important;flex:none}
+  body:has(.gmc--m) .page-top-info .breadcrumbs__item-arrow{display:none!important}
+  body:has(.gmc--m) .page-top-info .breadcrumbs__item:last-of-type .breadcrumbs__item-name{color:rgba(22,22,22,.45)}
   /* звёзды и «купили» — под названием, а не над фото */
   .gmc--m .ym-rate{order:2;margin:6px 0 0}
 }
