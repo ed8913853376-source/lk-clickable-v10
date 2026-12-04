@@ -437,6 +437,7 @@
     if (!root.classList.contains('gmc--lic') || root.__lic) return; root.__lic = 1;
     var data = {}; try { data = JSON.parse(root.querySelector('[data-gmc-json]').textContent); } catch (e) {}
     var box = root.querySelector('[data-lic]'); if (!box || !data.addUrl) return;
+    document.body.classList.add('gmc-lic-page');
     var qty = {};
     function go() {
       var off = root.__gmcTopOffset ? root.__gmcTopOffset() : 160; if (window.innerWidth < 768) off = 70;

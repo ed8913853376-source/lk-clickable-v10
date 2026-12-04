@@ -663,3 +663,6 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
   .gmc .ym-lic__buy{grid-column:2;grid-row:2/4;min-width:140px}
 }
 .gmc .ym-lic [hidden],.gmc [data-gmc-buy][hidden]{display:none!important}
+body.gmc-lic-page .ym-bar [data-gmc-ocb]{display:none!important}
+body.gmc-lic-page .ym-bar [data-gmc-add]{flex:1 1 auto;width:100%}
+body.gmc-lic-page .ym-bar [data-gmc-add] .ym-bar__btxt{display:inline!important;color:#fff;font-size:16px}
