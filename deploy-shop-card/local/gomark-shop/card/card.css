@@ -487,10 +487,8 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
 @media (max-width:767px){.ym-bar,.ym-bar.is-on{z-index:3050}}
 .gmc--m{isolation:isolate}
 .gmc .ym-promo{z-index:0}
-body.gmc-bar-on .header__top-part{background:#fff!important;box-shadow:0 1px 0 rgba(0,0,0,.06)}
 
 /* при прокрутке верхняя строка меню сплошная: под ней и над ней ничего не просвечивает */
-body.gmc-scrolled .header__top-part{background:#fff!important;box-shadow:0 -60px 0 #fff,0 1px 0 rgba(0,0,0,.06)!important}
 
 /* лента «Ещё может подойти»: стрелки с обеих сторон, заглушка без фото */
 .gmc--m .ym-arrow{z-index:2;cursor:pointer;border:0;color:#161616}
