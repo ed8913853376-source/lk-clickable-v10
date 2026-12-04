@@ -300,6 +300,25 @@
   }
 
   /* тестовый режим: переходы по товарам из карточки сохраняют ?gmcard=N */
+  /* копирование артикула */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ym-copy]'); if (!b) return;
+    e.preventDefault();
+    var t = b.getAttribute('data-ym-copy');
+    var done = function () { var n = document.createElement('div'); n.textContent = 'Артикул скопирован'; n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161616;color:#fff;padding:12px 18px;border-radius:12px;z-index:3300;font-size:14px'; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+  /* «Войдите, и станет дешевле»: цена для авторизованных по выбранному варианту */
+  function initLogin(root) {
+    var box = root.querySelector('[data-ym-login]'); if (!box) return;
+    var deal = box.querySelector('[data-ym-login-deal]'), plain = box.querySelector('[data-ym-login-plain]'), out = box.querySelector('[data-ym-authp]');
+    var upd = function () {
+      var c = root.__gmcCur && root.__gmcCur(); var a = c && c.auth ? +c.auth : 0;
+      if (deal) deal.hidden = !a; if (plain) plain.hidden = !!a; box.classList.toggle('ym-login--deal', !!a);
+      if (a && out) out.textContent = money(a) + (c.price ? ' вместо ' + money(c.price) : '');
+    };
+    root.addEventListener('gmc:offer', upd); upd();
+  }
   /* текст в форму вопроса для кнопок «Рассчитать доставку» и «Касса под ключ» */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-gm-msg]'); if (!b) return;
@@ -320,6 +339,6 @@
     });
   }
 
-  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); }); keepGmcard(); }
+  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); }); keepGmcard(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

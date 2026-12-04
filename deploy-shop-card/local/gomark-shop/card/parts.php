@@ -15,6 +15,14 @@ if (!function_exists('gmcE')) {
         return number_format((float)$v, 0, ',', ' ') . ' ₽';
     }
 
+    function gmcPlural($n, $one, $few, $many)
+    {
+        $n = abs((int)$n) % 100; $m = $n % 10;
+        if ($n > 10 && $n < 20) { return $many; }
+        if ($m > 1 && $m < 5) { return $few; }
+        return $m === 1 ? $one : $many;
+    }
+
     function gmcJson(array $G)
     {
         $data = [

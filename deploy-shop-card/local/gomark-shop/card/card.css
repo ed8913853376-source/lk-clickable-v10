@@ -509,3 +509,16 @@ body:has(.gmc--m) .header__main-part{height:68px!important}
 body:has(.gmc--m) .header__main-part>.maxwidth-theme,body:has(.gmc--m) .header__main-part>.maxwidth-theme>.line-block,body:has(.gmc--m) .header__main-part .header__search>.line-block,body:has(.gmc--m) .header__main-part .header__burger,body:has(.gmc--m) .header__main-part .mega-menu,body:has(.gmc--m) .header__main-part .catalog_icons_,body:has(.gmc--m) .header__main-part .header-menu__wrapper,body:has(.gmc--m) .header__main-part .header-menu__item--first{height:68px!important;max-height:68px}
 body:has(.gmc--m) .header__bottom-part{height:36px!important;padding:0!important}
 body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
+
+/* рейтинг под названием, копирование артикула, «Войдите, и станет дешевле» */
+.gmc--m .ym-rate{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:-4px 0 10px;font-size:14px;line-height:20px;color:var(--mute)}
+.gmc--m .ym-rate__a{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none}
+.gmc--m .ym-rate__a:hover{color:#161616}
+.gmc--m .ym-rate__a b{color:#161616;font-weight:500}
+.gmc--m .ym-stars{position:relative;display:inline-block;color:#d9d9d9;font-size:15px;letter-spacing:1px;line-height:1}
+.gmc--m .ym-stars__on{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#ffb800}
+.gmc--m .ym-art{display:inline-flex;align-items:center;gap:4px}
+.gmc--m .ym-copy{border:0;background:none;padding:2px;margin:0;color:var(--mute);cursor:pointer;display:inline-flex;border-radius:6px}
+.gmc--m .ym-copy:hover{color:#161616;background:rgba(0,0,0,.05)}
+.gmc--m .ym-login--deal .ym-login__ava{background:linear-gradient(135deg,#ff5226,#ff9f1a);color:#fff}
+.gmc--m .ym-login--deal [data-ym-authp]{color:#161616;font-weight:500}

@@ -51,9 +51,18 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                         <?php if ($G['section']): ?><a class="ym-badge" href="<?= gmcE($G['section']['url']) ?>"><?= gmcE($G['section']['name']) ?></a><?php endif; ?>
                     </div>
                     <h1 class="ym-h1"><?php if ($G['brand']): ?><a class="ym-brand" href="<?= SITE_DIR ?>search/?q=<?= urlencode($G['brand']) ?>"><?= gmcE($G['brand']) ?> ›</a> <?php endif; ?><?= gmcE($G['name']) ?></h1>
+                    <?php $rt = $G['rating'] ?? ['value' => 0, 'count' => 0]; $fill = $rt['value'] > 0 ? round($rt['value'] / 5 * 100) : 0; ?>
+                    <div class="ym-rate">
+                        <a class="ym-rate__a" href="#gmc-reviews" data-ym-tab-go="reviews">
+                            <span class="ym-stars" aria-hidden="true"><span class="ym-stars__on" style="width:<?= $fill ?>%">★★★★★</span>★★★★★</span>
+                            <?php if ($rt['value'] > 0): ?><b><?= number_format($rt['value'], 1, ',', '') ?></b><?php if ($rt['count']): ?> <span>(<?= (int)$rt['count'] ?>)</span><?php endif; ?>
+                            <?php else: ?><span>Нет отзывов</span><?php endif; ?>
+                        </a>
+                        <?php if (!empty($G['bought'])): ?><span class="ym-dot">·</span><span><?= (int)$G['bought'] ?> <?= gmcPlural((int)$G['bought'], 'раз купили', 'раза купили', 'раз купили') ?></span><?php endif; ?>
+                    </div>
                     <div class="ym-sub">
                         <?= gmcStock($G) ?>
-                        <?php if ($G['article']): ?><span class="ym-dot">·</span><span>Арт. <?= gmcE($G['article']) ?></span><?php endif; ?>
+                        <?php if ($G['article']): ?><span class="ym-dot">·</span><span class="ym-art">Арт. <?= gmcE($G['article']) ?><button type="button" class="ym-copy" data-ym-copy="<?= gmcE($G['article']) ?>" aria-label="Скопировать артикул" title="Скопировать"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span><?php endif; ?>
                         <?php if (!empty($G['forms']['question'])): ?><span class="ym-dot">·</span><?= gmcFormBtn($G, 'Задать вопрос', 'ym-sub__link') ?><?php endif; ?>
                     </div>
                     <?php if ($G['tree']): ?>
@@ -175,9 +184,11 @@ $favBtn = static function ($cls, $withText) use ($o, $heart) {
                 </div>
             </div>
             <?php global $USER; if (!(is_object($USER) && $USER->IsAuthorized())): ?>
-                <div class="ym-login">
+                <?php $hasAuth = false; foreach ($G['offers'] as $of) { if (!empty($of['auth'])) { $hasAuth = true; break; } } ?>
+                <div class="ym-login<?= $hasAuth ? ' ym-login--deal' : '' ?>" data-ym-login>
                     <span class="ym-login__ava" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-                    <span class="ym-login__t"><b>Войдите в личный кабинет</b><small>Заказы, счета и документы в одном месте</small></span>
+                    <span class="ym-login__t" data-ym-login-deal<?= $hasAuth ? '' : ' hidden' ?>><b>Войдите, и станет дешевле</b><small>С аккаунтом — <span data-ym-authp></span></small></span>
+                    <span class="ym-login__t" data-ym-login-plain<?= $hasAuth ? ' hidden' : '' ?>><b>Войдите в личный кабинет</b><small>Заказы, счета и документы в одном месте</small></span>
                     <a class="ym-login__btn" href="<?= SITE_DIR ?>auth/?backurl=<?= urlencode($GLOBALS['APPLICATION']->GetCurPage()) ?>">Войти</a>
                 </div>
             <?php endif; ?>

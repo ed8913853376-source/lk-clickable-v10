@@ -122,6 +122,14 @@ $priceOf = static function ($pid) use ($groups) {
     ];
 };
 
+/* цена для авторизованных — показываем гостю «Войдите, и станет дешевле» */
+$isGuest = !(is_object($USER) && $USER->IsAuthorized());
+$authGroups = array_values(array_unique(array_merge(array_map('intval', $groups), [2, 6])));
+$authOf = static function ($pid) use ($authGroups) {
+    $res = CCatalogProduct::GetOptimalPrice($pid, 1, $authGroups, 'N', [], SITE_ID);
+    return (float)($res['RESULT_PRICE']['DISCOUNT_PRICE'] ?? 0);
+};
+
 $offers = [];
 $treeNames = [];
 $sku = CCatalogSku::GetInfoByProductIBlock($IB);
@@ -152,11 +160,33 @@ if ($sku) {
             $o['img'] = $gmImg($f['DETAIL_PICTURE'] ?: $f['PREVIEW_PICTURE']);
             $o['thumb'] = $gmImg($f['DETAIL_PICTURE'] ?: $f['PREVIEW_PICTURE'], 120, 160);
         }
-        $offers[] = $o + $priceOf((int)$f['ID']);
+        $o += $priceOf((int)$f['ID']);
+        $ap = $isGuest ? $authOf((int)$f['ID']) : 0;
+        $o['auth'] = ($ap > 0 && $ap < $o['price'] - 0.5) ? $ap : 0;
+        $offers[] = $o;
     }
 }
 if (!$offers) {
-    $offers[] = ['id' => $ID, 'pv' => [], 'img' => ''] + $priceOf($ID);
+    $o = ['id' => $ID, 'pv' => [], 'img' => ''] + $priceOf($ID);
+    $ap = $isGuest ? $authOf($ID) : 0;
+    $o['auth'] = ($ap > 0 && $ap < $o['price'] - 0.5) ? $ap : 0;
+    $offers[] = $o;
+}
+
+/* рейтинг (свойства отзывов Аспро) и сколько раз купили (оплаченные и неотменённые заказы) */
+$rv = (float)str_replace(',', '.', (string)($arResult['PROPERTIES']['EXTENDED_REVIEWS_RAITING']['VALUE'] ?? ''));
+$rc = (int)($arResult['PROPERTIES']['EXTENDED_REVIEWS_COUNT']['VALUE'] ?? 0);
+$GM['rating'] = ['value' => $rv > 0 ? min(5, $rv) : 0, 'count' => $rc];
+$GM['bought'] = 0;
+$pids = array_map(static function ($o) { return (int)$o['id']; }, $offers);
+$pids[] = (int)$ID;
+$pids = array_values(array_unique(array_filter($pids)));
+if ($pids && \Bitrix\Main\Loader::includeModule('sale')) {
+    global $DB;
+    $q = $DB->Query('SELECT COUNT(DISTINCT b.ORDER_ID) C FROM b_sale_basket b INNER JOIN b_sale_order o ON o.ID = b.ORDER_ID WHERE b.ORDER_ID > 0 AND o.CANCELED <> \'Y\' AND b.PRODUCT_ID IN (' . implode(',', $pids) . ')');
+    if ($q && ($row = $q->Fetch())) {
+        $GM['bought'] = (int)$row['C'];
+    }
 }
 
 /* дерево выбора: свойства, которые отличаются у предложений */
