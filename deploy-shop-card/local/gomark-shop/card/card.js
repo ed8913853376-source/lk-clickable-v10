@@ -325,13 +325,46 @@
       var b = document.createElement('b'); b.textContent = val; top.appendChild(b);
       var s = document.createElement('span'); s.textContent = '(' + rv.count + ')'; top.appendChild(s);
     }
-    if (src && slot) {
-      var block = src.querySelector('#reviews') || src.querySelector('.reviews');
-      if (block) { slot.appendChild(block); }
-      while (src.firstChild) document.body.appendChild(src.firstChild); /* окно добавления отзыва и скрипты — в body */
+    if (src) {
+      /* блок Сотбита не показываем — нужен только для окна «Написать отзыв»; окно и скрипты переносим в body */
+      var hold = document.createElement('div'); hold.className = 'gmc-rv-hold'; hold.style.display = 'none';
+      var block = src.querySelector('#reviews'); if (block) hold.appendChild(block);
+      document.body.appendChild(hold);
+      while (src.firstChild) document.body.appendChild(src.firstChild);
       src.remove();
-      var empty = root.querySelector('[data-ym-rv-empty]'); if (empty && block) empty.hidden = true; /* у Сотбита своя заглушка «Нет отзывов» */
-      if (!rv.count) slot.classList.add('is-empty');
+    }
+    if (slot && rv.count) {
+      var esc = function (s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }).replace(/\n/g, '<br>'); };
+      var starsHtml = function (n) { return '<span class="ym-stars ym-stars--sm" aria-label="Оценка ' + n + ' из 5"><span class="ym-stars__on" style="width:' + (n / 5 * 100) + '%">★★★★★</span>★★★★★</span>'; };
+      var colors = ['#3b82f6', '#f97316', '#10b981', '#8b5cf6', '#ef4444', '#0ea5e9'];
+      var h = '<div class="rv-sum"><div class="rv-sum__big"><b>' + val + '</b>' + starsHtml(rv.avg) + '<small>' + cnt + '</small></div><div class="rv-bars">';
+      [5, 4, 3, 2, 1].forEach(function (s) { var c = (rv.stars && rv.stars[s]) || 0; h += '<div class="rv-bar"><span>' + s + ' ★</span><i><em style="width:' + (rv.count ? c / rv.count * 100 : 0) + '%"></em></i><small>' + c + '</small></div>'; });
+      h += '</div></div>';
+      var allPh = []; (rv.items || []).forEach(function (it) { (it.photos || []).forEach(function (p) { allPh.push(p); }); });
+      if (allPh.length) { h += '<div class="rv-strip">'; allPh.slice(0, 12).forEach(function (p, i) { h += '<button type="button" class="rv-ph" data-rv-ph="' + esc(p.f) + '"><img src="' + esc(p.t) + '" alt="" loading="lazy"></button>'; }); h += '</div>'; }
+      h += '<div class="rv-list">';
+      (rv.items || []).forEach(function (it, i) {
+        var ini = (it.name || 'П').trim().charAt(0).toUpperCase();
+        h += '<article class="rv-item"' + (i >= 3 ? ' hidden' : '') + '><div class="rv-item__h"><span class="rv-ava" style="background:' + colors[it.id % colors.length] + '">' + esc(ini) + '</span><div><b>' + esc(it.name) + '</b><small>' + esc(it.date) + '</small></div></div>' + starsHtml(it.rating);
+        if (it.plus) h += '<div class="rv-part"><b>Достоинства</b><p>' + esc(it.plus) + '</p></div>';
+        if (it.minus) h += '<div class="rv-part"><b>Недостатки</b><p>' + esc(it.minus) + '</p></div>';
+        if (it.text) h += '<div class="rv-part">' + (it.plus || it.minus ? '<b>Комментарий</b>' : '') + '<p>' + esc(it.text) + '</p></div>';
+        if (it.photos && it.photos.length) { h += '<div class="rv-photos">'; it.photos.forEach(function (p) { h += '<button type="button" class="rv-ph" data-rv-ph="' + esc(p.f) + '"><img src="' + esc(p.t) + '" alt="" loading="lazy"></button>'; }); h += '</div>'; }
+        if (it.answer) h += '<div class="rv-answer"><b>Ответ GoMark</b><p>' + esc(it.answer) + '</p></div>';
+        if (it.likes || it.dislikes) h += '<div class="rv-help">Отзыв полезен: 👍 ' + it.likes + ' · 👎 ' + it.dislikes + '</div>';
+        h += '</article>';
+      });
+      h += '</div>';
+      if ((rv.items || []).length > 3) h += '<button type="button" class="ym-pill rv-more" data-rv-more>Показать ещё ' + ((rv.items.length - 3)) + '</button>';
+      slot.innerHTML = h;
+      var empty = root.querySelector('[data-ym-rv-empty]'); if (empty) empty.hidden = true;
+      var more = slot.querySelector('[data-rv-more]');
+      if (more) more.addEventListener('click', function () { slot.querySelectorAll('.rv-item[hidden]').forEach(function (a) { a.hidden = false; }); more.remove(); });
+      slot.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-rv-ph]'); if (!b) return;
+        var ov = document.createElement('div'); ov.className = 'rv-view'; ov.innerHTML = '<img src="' + esc(b.getAttribute('data-rv-ph')) + '" alt=""><button type="button" aria-label="Закрыть">×</button>';
+        ov.addEventListener('click', function () { ov.remove(); }); document.body.appendChild(ov);
+      });
     }
   }
   document.addEventListener('click', function (e) {
