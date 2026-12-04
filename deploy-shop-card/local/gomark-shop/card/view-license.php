@@ -23,9 +23,13 @@ if ($ids && \Bitrix\Main\Loader::includeModule('iblock')) {
 $base1 = 0; /* цена за 1 месяц — для расчёта выгоды */
 foreach ($G['offers'] as $i => $o) {
     $nm = $names[(int)$o['id']] ?? '';
-    $label = $o['label'] ?? '';
-    if ($label === '' && preg_match('/\(([^()]+)\)\s*$/u', $nm, $m)) {
+    /* подпись: из скобок в названии предложения, иначе — значения отличающихся свойств */
+    $label = '';
+    if (preg_match('/\(([^()]+)\)\s*$/u', $nm, $m)) {
         $label = trim($m[1]);
+    }
+    if ($label === '' && !empty($o['pv'])) {
+        $label = implode(' · ', array_filter(array_values($o['pv']), static function ($v) { return $v !== 'Без' && $v !== ''; }));
     }
     if ($label === '') {
         $label = count($G['offers']) > 1 ? $nm : 'Лицензия';
