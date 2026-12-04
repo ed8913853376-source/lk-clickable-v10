@@ -129,6 +129,11 @@ $sep = '<span class="hw-sep">|</span>';
                 <?php endif; ?>
             </div>
 
+            <div class="hw-blk">
+                <div class="hw-blk__t">Доставка</div>
+                <?= gmcDeliv($G, 'gm-dl--hw') ?>
+            </div>
+
             <div class="hw-blk hw-blk--care">
                 <div class="hw-blk__t">GoMark Сервис</div>
                 <p>Установка, обучение и сопровождение оборудования. Стоимость рассчитаем под вашу задачу и добавим в счёт.</p>

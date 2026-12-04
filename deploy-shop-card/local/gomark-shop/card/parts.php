@@ -131,6 +131,16 @@ if (!function_exists('gmcE')) {
         return '<button type="button" class="' . $cls . ' animate-load" data-event="jqm" data-param-id="' . (int)$G['forms'][$form] . '" data-name="' . gmcE($form) . '"' . ($msg !== '' ? ' data-gm-msg="' . gmcE($msg) . '"' : '') . '>' . $text . '</button>';
     }
 
+    /* расчёт доставки eDost: город → тарифы (shop/ajax/gm-delivery.php) */
+    function gmcDeliv(array $G, $cls = '')
+    {
+        return '<div class="gm-dl ' . $cls . '" data-gm-deliv data-url="' . SITE_DIR . 'ajax/gm-delivery.php">'
+            . '<div class="gm-dl__h"><span class="gm-dl__ico" aria-hidden="true">⌖</span><span>Доставка в <button type="button" class="gm-dl__city" data-dl-open>ваш город</button></span></div>'
+            . '<div class="gm-dl__form" data-dl-form hidden><input type="text" class="gm-dl__in" placeholder="Начните вводить город" autocomplete="off" data-dl-in aria-label="Город доставки"><div class="gm-dl__sug" data-dl-sug hidden></div></div>'
+            . '<div class="gm-dl__res" data-dl-res hidden></div>'
+            . '</div>';
+    }
+
     function gmcSpecs(array $props, $cls = '')
     {
         if (!$props) {

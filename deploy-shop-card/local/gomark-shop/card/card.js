@@ -561,6 +561,57 @@
     root.addEventListener('gmc:offer', upd); upd();
   }
 
-  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); initLicense(r); initHw(r); initAs(r); }); keepGmcard(); }
+
+  /* расчёт доставки eDost в карточке: город с подсказками → тарифы для выбранного варианта */
+  function initDeliv(root) {
+    var box = root.querySelector('[data-gm-deliv]'); if (!box || box.__dl) return; box.__dl = 1;
+    var url = box.getAttribute('data-url'), form = box.querySelector('[data-dl-form]'), inp = box.querySelector('[data-dl-in]'),
+      sug = box.querySelector('[data-dl-sug]'), res = box.querySelector('[data-dl-res]'), cityBtn = box.querySelector('[data-dl-open]');
+    var city = null, t = 0, seq = 0;
+    var m = function (v) { return v > 0 ? Math.round(v).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₽' : 'бесплатно'; };
+    var esc = function (s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    function post(p) { var fd = new FormData(); Object.keys(p).forEach(function (k) { fd.append(k, p[k]); }); fd.append('sessid', (window.BX && BX.bitrix_sessid) ? BX.bitrix_sessid() : ''); return fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }); }
+    function curId() { var c = root.__gmcCur && root.__gmcCur(); return c ? c.id : 0; }
+    function calc() {
+      if (!city) return; var id = curId(); if (!id) return;
+      res.hidden = false; res.innerHTML = '<div class="gm-dl__wait">Считаем доставку…</div>'; var my = ++seq;
+      post({ action: 'calc', id: id, loc: city.id }).then(function (j) {
+        if (my !== seq) return;
+        if (!j || !j.ok) { res.innerHTML = '<div class="gm-dl__err">' + esc((j && j.error) || 'Не удалось рассчитать') + '</div>'; return; }
+        var h = '<ul class="gm-dl__list">';
+        j.items.forEach(function (it, i) { h += '<li' + (i > 3 ? ' class="is-more" hidden' : '') + '><span><b>' + esc(it.company) + '</b><small>' + esc(it.name) + (it.day ? ' · ' + esc(it.day) : '') + '</small></span><em>' + m(it.price) + '</em></li>'; });
+        h += '</ul>';
+        if (j.items.length > 4) h += '<button type="button" class="gm-dl__more" data-dl-more>Ещё ' + (j.items.length - 4) + ' ' + (j.items.length - 4 === 1 ? 'способ' : (j.items.length - 4 < 5 ? 'способа' : 'способов')) + '</button>';
+        h += '<div class="gm-dl__note">Предварительно, за 1 шт. Точная стоимость — при оформлении заказа.</div>';
+        res.innerHTML = h;
+      }).catch(function () { if (my === seq) res.innerHTML = '<div class="gm-dl__err">Не удалось рассчитать, попробуйте ещё раз</div>'; });
+    }
+    function setCity(c, save) {
+      city = c; cityBtn.textContent = c.name; form.hidden = true; sug.hidden = true;
+      if (save) { try { localStorage.setItem('gmDlCity', JSON.stringify(c)); } catch (e) {} }
+      calc();
+    }
+    cityBtn.addEventListener('click', function () { form.hidden = !form.hidden; if (!form.hidden) { inp.value = ''; inp.focus(); } });
+    inp.addEventListener('input', function () {
+      clearTimeout(t); var q = inp.value.trim(); if (q.length < 2) { sug.hidden = true; return; }
+      t = setTimeout(function () {
+        post({ action: 'city', q: q }).then(function (j) {
+          if (!j || !j.ok || !j.items.length) { sug.innerHTML = '<div class="gm-dl__none">Город не найден</div>'; sug.hidden = false; return; }
+          sug.innerHTML = j.items.map(function (c) { return '<button type="button" data-dl-c=\'' + esc(JSON.stringify(c)).replace(/'/g, '&#39;') + '\'><b>' + esc(c.name) + '</b>' + (c.region ? '<small>' + esc(c.region) + '</small>' : '') + '</button>'; }).join('');
+          sug.hidden = false;
+        });
+      }, 250);
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var f = sug.querySelector('[data-dl-c]'); if (f) { e.preventDefault(); f.click(); } } if (e.key === 'Escape') form.hidden = true; });
+    box.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-dl-c]'); if (c) { try { setCity(JSON.parse(c.getAttribute('data-dl-c')), true); } catch (er) {} return; }
+      if (e.target.closest('[data-dl-more]')) { res.querySelectorAll('.is-more').forEach(function (li) { li.hidden = false; }); e.target.closest('[data-dl-more]').remove(); }
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) sug.hidden = true; });
+    root.addEventListener('gmc:offer', function () { if (city) calc(); });
+    try { var saved = JSON.parse(localStorage.getItem('gmDlCity') || 'null'); if (saved && saved.id) setCity(saved, false); } catch (e) {}
+  }
+
+  function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); initLicense(r); initHw(r); initAs(r); initDeliv(r); }); keepGmcard(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
