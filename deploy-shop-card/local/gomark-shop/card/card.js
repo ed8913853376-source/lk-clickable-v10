@@ -330,7 +330,8 @@
       if (block) { slot.appendChild(block); }
       while (src.firstChild) document.body.appendChild(src.firstChild); /* окно добавления отзыва и скрипты — в body */
       src.remove();
-      var empty = root.querySelector('[data-ym-rv-empty]'); if (empty && rv.count) empty.hidden = true;
+      var empty = root.querySelector('[data-ym-rv-empty]'); if (empty && block) empty.hidden = true; /* у Сотбита своя заглушка «Нет отзывов» */
+      if (!rv.count) slot.classList.add('is-empty');
     }
   }
   document.addEventListener('click', function (e) {

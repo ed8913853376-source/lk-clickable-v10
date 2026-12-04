@@ -560,3 +560,6 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
 .gmc--m .ym-rv-slot .reviews{margin:0!important;padding:0!important;max-width:none!important}
 .gmc--m .ym-rv-slot .btn-reviews--main{display:none!important} /* своя кнопка «Написать отзыв» уже есть в заголовке */
 .gmc--m .ym-rv-slot .wrapper__statistic{background:var(--tile);border-radius:20px;padding:16px!important;margin-bottom:16px!important}
+
+.gmc--m .ym-rv-slot .wrapper__statistic>p:has(>font.errortext){display:none!important} /* «Текст соглашения не найден» — настройка Сотбита, покупателю не показываем */
+.gmc--m .ym-rv-slot.is-empty .wrapper__statistic,.gmc--m .ym-rv-slot.is-empty form.control-items{display:none!important}
