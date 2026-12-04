@@ -543,7 +543,7 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
   /* хлебные крошки на карточке — вся цепочка в одну строку с прокруткой (вместо одной ссылки «‹ Онлайн-кассы») */
   body:has(.gmc--m) .page-top-info .page-top{padding-top:8px!important;padding-bottom:6px!important;min-height:0!important}
   body:has(.gmc--m) .page-top-info .breadcrumbs{display:flex!important;align-items:center;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:none;line-height:16px!important}
-  body:has(.gmc--m) .page-top-info .breadcrumbs{margin:0 -16px!important;padding:0 16px!important}
+  body:has(.gmc--m) .page-top-info .breadcrumbs{margin:0!important;padding:0 16px!important}
   body:has(.gmc--m) .page-top-info .breadcrumbs::-webkit-scrollbar{display:none}
   body:has(.gmc--m) .page-top-info .breadcrumbs>*{display:inline-flex!important;flex:none}
   body:has(.gmc--m) .page-top-info .breadcrumbs__item-arrow{display:none!important}
