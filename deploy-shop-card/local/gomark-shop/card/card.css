@@ -595,3 +595,5 @@ body:has(.gmc--m) .page-top{padding:10px 0 14px!important}
 .rv-view img{max-width:100%;max-height:100%;border-radius:12px}
 .rv-view button{position:absolute;top:16px;right:20px;border:0;background:none;color:#fff;font-size:36px;cursor:pointer}
 @media (max-width:767px){.gmc--m .rv-sum{grid-template-columns:1fr;gap:14px;padding:16px}.gmc--m .rv-sum__big{flex-direction:row;align-items:center;gap:10px}.gmc--m .rv-sum__big b{font-size:32px}}
+
+#review_add__modal{z-index:3200!important}

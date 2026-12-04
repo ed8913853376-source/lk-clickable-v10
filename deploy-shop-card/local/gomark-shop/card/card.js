@@ -333,6 +333,8 @@
       while (src.firstChild) document.body.appendChild(src.firstChild);
       src.remove();
     }
+    var rvModal = document.getElementById('review_add__modal');
+    if (rvModal && rvModal.parentElement !== document.body) document.body.appendChild(rvModal); /* окно поверх шапки, вне контейнеров карточки */
     if (slot && rv.count) {
       var esc = function (s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }).replace(/\n/g, '<br>'); };
       var starsHtml = function (n) { return '<span class="ym-stars ym-stars--sm" aria-label="Оценка ' + n + ' из 5"><span class="ym-stars__on" style="width:' + (n / 5 * 100) + '%">★★★★★</span>★★★★★</span>'; };
