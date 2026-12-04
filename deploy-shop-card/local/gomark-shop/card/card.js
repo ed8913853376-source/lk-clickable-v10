@@ -609,7 +609,8 @@
     });
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) sug.hidden = true; });
     root.addEventListener('gmc:offer', function () { if (city) calc(); });
-    try { var saved = JSON.parse(localStorage.getItem('gmDlCity') || 'null'); if (saved && saved.id) setCity(saved, false); } catch (e) {}
+    var saved = null; try { saved = JSON.parse(localStorage.getItem('gmDlCity') || 'null'); } catch (e) {}
+    if (saved && saved.id) setCity(saved, false); else form.hidden = false; /* города ещё нет — сразу показываем поле ввода */
   }
 
   function boot() { document.querySelectorAll('[data-gmc]').forEach(function (r) { init(r); initYm(r); initLogin(r); initReviews(r); initLicense(r); initHw(r); initAs(r); initDeliv(r); }); keepGmcard(); }

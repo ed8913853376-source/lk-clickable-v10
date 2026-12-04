@@ -992,3 +992,11 @@ body.gmc-lic-page .ym-bar [data-gmc-add] .ym-bar__btxt{display:inline!important;
 .gm-dl__note{margin-top:8px;font-size:12px;color:#8d8d8d}
 .gm-dl--hw .gm-dl__ico{background:#f1f3f5}
 .gm-dl--hw .gm-dl__in{border-radius:16px;height:52px}
+/* расчёт доставки: стили сильнее общих правил кнопок Аспро/карточки */
+.gmc .gm-dl .gm-dl__city{background:none!important;border:0!important;border-bottom:1px dashed #0f62fe!important;border-radius:0!important;padding:0!important;height:auto!important;min-height:0!important;font:inherit!important;font-weight:600!important;color:#0f62fe!important;cursor:pointer;display:inline!important}
+.gmc .gm-dl .gm-dl__city:hover{color:#0050e6!important}
+.gmc .gm-dl .gm-dl__in{height:44px!important;padding:0 14px!important;border:1px solid #c6c6c6!important;border-radius:10px!important;background:#fff!important;font-size:15px!important;color:#161616!important;box-shadow:none}
+.gmc .gm-dl .gm-dl__in:focus{border-color:#0f62fe!important;box-shadow:0 0 0 3px rgba(15,98,254,.12)!important}
+.gmc .gm-dl .gm-dl__sug button{height:auto!important;min-height:0!important;background:none!important;border:0!important;color:#161616!important;display:block!important;width:100%!important;text-align:left!important;padding:8px 10px!important}
+.gmc .gm-dl .gm-dl__sug button:hover{background:#f4f4f4!important}
+.gmc .gm-dl .gm-dl__more{height:auto!important;background:none!important;border:0!important;padding:0!important;color:#0f62fe!important}
