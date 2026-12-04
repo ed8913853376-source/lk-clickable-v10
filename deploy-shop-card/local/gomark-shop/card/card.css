@@ -476,3 +476,10 @@ body:has(.gmc) .page-top .topic__heading{display:none!important}
   .gmc--m .ym-variants{order:4;margin:4px 0 18px}
   .gmc--m .ym-aside{order:5}
 }
+
+/* ===== v9: полный список характеристик — длинные значения целиком, полоса не наезжает на шапку ===== */
+.gmc--m .ym-keys--full>div.is-long{padding-right:0}
+.gmc--m .ym-keys--full>div.is-long dd{white-space:normal;max-width:60%;overflow:visible;text-overflow:clip;cursor:default}
+.gmc--m .ym-keys--full .ym-more-v{display:none}
+.gmc--m .ym-keys--full>div{align-items:flex-end}
+.ym-bar{transition:transform .2s,top .15s}

@@ -126,7 +126,10 @@
         sticky.style.top = off + 'px';
         sticky.classList.toggle('is-on', r.bottom < off + 10 && root.getBoundingClientRect().bottom > 200);
       };
-      window.addEventListener('scroll', tick, { passive: true }); tick();
+      var raf = 0, follow = function () { tick(); if (Date.now() < followUntil) raf = requestAnimationFrame(follow); else raf = 0; }, followUntil = 0;
+      var onScroll = function () { followUntil = Date.now() + 600; if (!raf) raf = requestAnimationFrame(follow); };
+      window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); tick();
+      root.__gmcTopOffset = function () { var hdr = document.querySelector('#headerfixed.fixed, #headerfixed.show, .header-fixed.show'); var off = 0; if (hdr) { var hr = hdr.getBoundingClientRect(); if (hr.bottom > 0) off = hr.bottom; } return Math.max(off, 72) + sticky.offsetHeight + 16; };
       // цена/кнопки полосы обновляются вместе с карточкой
       var origPaint = paint; paint = function () { origPaint(); var p = sticky.querySelector('[data-gmc-price]'); if (p && cur) p.textContent = cur.price > 0 ? money(cur.price) : 'Цена по запросу';
         sticky.querySelectorAll('[data-gmc-ocb]').forEach(function (b) { b.setAttribute('data-id', cur.id); }); };
@@ -168,7 +171,7 @@
     root.querySelectorAll('[data-ym-tab-go]').forEach(function (b) {
       b.addEventListener('click', function () {
         tab(b.getAttribute('data-ym-tab-go'));
-        var sec = root.querySelector('#gmc-specs'); if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+        var sec = root.querySelector('#gmc-specs'); if (sec) { var off = root.__gmcTopOffset ? root.__gmcTopOffset() : 160; if (window.innerWidth < 768) off = 80; window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' }); }
       });
     });
 
@@ -217,7 +220,7 @@
     if (sAll && specs) sAll.addEventListener('click', function () { var on = specs.classList.toggle('is-all'); sAll.textContent = on ? 'Свернуть' : 'Все характеристики'; });
     // «Похожие» на фото
     var sim = root.querySelector('[data-ym-similar]');
-    if (sim) sim.addEventListener('click', function () { var t = root.querySelector('#gmc-similar'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' }); });
+    if (sim) sim.addEventListener('click', function () { var t = root.querySelector('#gmc-similar'); if (t) { var off2 = root.__gmcTopOffset ? root.__gmcTopOffset() : 160; window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - off2, behavior: 'smooth' }); } });
     // цена: подробности
     var pb = root.querySelector('[data-ym-price-pop]'), pop = root.querySelector('[data-ym-pop]');
     function fillPop() {
