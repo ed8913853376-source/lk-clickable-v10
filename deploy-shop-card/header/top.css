@@ -9,3 +9,6 @@
 /* плашка баланса крупнее, шрифт прежний 13 px (04.12) */
 .gmh-bal{height:32px;padding:0 14px;border-radius:16px;gap:8px}
 .gmh-bal svg{width:17px;height:17px}
+/* верхнее меню: пункты всегда в одну строку («Service center» не переносится) */
+.header__top-part .header-menu__link,.header__top-part .header-menu__title{white-space:nowrap!important}
+.header__top-part .header-menu__title{flex-shrink:0!important}
