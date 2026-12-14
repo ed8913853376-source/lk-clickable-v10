@@ -55,7 +55,6 @@ $gmfYear = date('Y');
       <div class="gmf__col gmf__contacts">
         <h2 class="gmf__h">Связаться</h2>
         <a class="gmf__phone" href="tel:88003029979">8 800 302-99-79</a>
-        <span class="gmf__muted">Пн–Пт, 9:00–18:00 (Томск)</span>
         <a href="mailto:info@gomark.ru">info@gomark.ru</a>
         <a href="https://t.me/GomarkinfoBot" target="_blank" rel="noopener">Telegram: @GomarkinfoBot</a>
         <?php if ($gmfFb): ?>

@@ -227,7 +227,7 @@ final class GmServices
             ? self::formBtn('Заказать услугу', $blue ? 'gms-btn gms-btn--white' : 'gms-btn', self::FORM_ORDER, $service)
             : self::formBtn('Оставить заявку', $blue ? 'gms-btn gms-btn--white' : 'gms-btn');
         return '<section class="gms-cta gms-cta--' . $variant . ' px"><div><h2>' . self::h($title) . '</h2><p>' . self::h($text) . '</p></div>'
-            . '<div class="gms-cta__b">' . $order . self::phoneBtn('gms-btn gms-btn--line') . '<span>Пн–Пт, 9:00–18:00 (Томск)</span></div></section>';
+            . '<div class="gms-cta__b">' . $order . self::phoneBtn('gms-btn gms-btn--line') . '</div></section>';
     }
 
     /** «Что входит» и «Как работаем» из детального описания. */
@@ -295,7 +295,7 @@ final class GmServices
             $o .= '</div></section>';
         }
         $o .= self::steps(self::defaultSteps());
-        $o .= self::cta('Обсудим вашу задачу', 'Опишите, что нужно, — перезвоним в рабочее время и предложим решение.', 'blue');
+        $o .= self::cta('Обсудим вашу задачу', 'Опишите, что нужно, — перезвоним и предложим решение.', 'blue');
         return $o . '</div>';
     }
 
@@ -364,7 +364,7 @@ final class GmServices
             }
             $o .= '</section>';
         }
-        $o .= self::cta('Обсудим вашу задачу', 'Расскажите, что нужно сделать, — перезвоним в рабочее время и предложим решение.', 'blue');
+        $o .= self::cta('Обсудим вашу задачу', 'Расскажите, что нужно сделать, — перезвоним и предложим решение.', 'blue');
         return $o . self::faqScript() . '</div>';
     }
 
@@ -397,7 +397,7 @@ final class GmServices
             $o .= '<section class="gms-text px">' . $rest . '</section>';
         }
         $o .= self::steps($steps ?: self::defaultSteps(), 'Как работаем');
-        $o .= self::cta('Заказать услугу', 'Оставьте заявку — перезвоним в рабочее время, уточним задачу и назовём стоимость.', 'blue', $e['name']);
+        $o .= self::cta('Заказать услугу', 'Оставьте заявку — перезвоним, уточним задачу и назовём стоимость.', 'blue', $e['name']);
         if ($s) {
             $more = array_filter($s['items'] ?? [], static fn($x) => $x['id'] !== $e['id']);
             if ($more) {

@@ -57,7 +57,7 @@
   }
   /* Ответ, который ведёт к менеджеру: живой чат, если включён, иначе — прежняя форма вопроса. */
   function toMgr(p, seed, topic) {
-    if (LIVE.live) return [{p: 'Подключаю менеджера — он ответит здесь же, в этом окне.' + (LIVE.online ? '' : ' Сейчас нерабочее время: ответим Пн–Пт, 9:00–18:00 (Томск).')}, {live: seed || ''}];
+    if (LIVE.live) return [{p: 'Подключаю менеджера — он ответит здесь же, в этом окне.' + (LIVE.online ? '' : '')}, {live: seed || ''}];
     return [{p: p}, {form: 'question', topic: topic || '', message: seed || ''}];
   }
 
@@ -114,18 +114,18 @@
     var q = norm(text);
     var m = /^ ?заказать: (.+)$/.exec(String(text).toLowerCase());
     if (m) return toMgr('Оставьте контакты — менеджер уточнит задачу и назовёт стоимость.', 'Хочу заказать: ' + String(text).replace(/^Заказать:\s*/i, ''), String(text).replace(/^Заказать:\s*/i, ''));
-    if (has(q, ['вопрос менеджер', 'задать вопрос', 'написать менеджер', 'связь с менеджер', 'позовите менеджер', 'живой человек', 'оператор'])) return toMgr('Напишите вопрос и оставьте контакты — менеджер ответит в рабочее время.');
+    if (has(q, ['вопрос менеджер', 'задать вопрос', 'написать менеджер', 'связь с менеджер', 'позовите менеджер', 'живой человек', 'оператор'])) return toMgr('Напишите вопрос и оставьте контакты — менеджер ответит здесь или по контактам.');
     if (has(q, ['помогите подобрать', 'подобрать касс'])) return toMgr('Опишите коротко, что у вас за бизнес и что нужно, — менеджер подберёт кассу и пришлёт предложение.', 'Помогите подобрать онлайн-кассу', 'Подбор онлайн-кассы');
     if (/^ ?(привет|здравств|добрый|доброе|доброй|hello|hi|хай)/.test(q) && q.length < 40) {
       return [{p: 'Здравствуйте! Я помощник ' + NAME + '. Расскажу об услугах и ценах, подскажу, куда перейти, или передам ваш вопрос менеджеру.'}, {replies: START}];
     }
-    if (has(q, ['перезвон', 'позвоните', 'звонок', 'обратный звон', 'свяжитесь со мной', 'позвонить мне'])) return [{p: 'Оставьте имя и телефон — менеджер перезвонит в рабочее время: Пн–Пт, 9:00–18:00 (Томск).'}, {form: 'callback'}];
+    if (has(q, ['перезвон', 'позвоните', 'звонок', 'обратный звон', 'свяжитесь со мной', 'позвонить мне'])) return [{p: 'Оставьте имя и телефон — менеджер перезвонит.'}, {form: 'callback'}];
     if (has(q, ['телефон', 'контакт', ' почта', ' почту', 'email', 'e-mail', 'связат', 'режим работ', 'часы работ', 'адрес'])) {
       return [{p: 'Связаться с ' + NAME + ':'}, {list: [
         {t: 'Телефон: ' + PHONE, url: PHONE_HREF},
         {t: 'Почта: ' + MAIL, url: 'mailto:' + MAIL},
         {t: 'Telegram: @GomarkinfoBot', url: TG}
-      ]}, {p: 'Работаем Пн–Пт, 9:00–18:00 (Томск), с клиентами из любого города — удалённо.'}, {replies: ['Перезвоните мне', 'Какие услуги вы оказываете?']}];
+      ]}, {p: 'Работаем с клиентами из любого города — удалённо.'}, {replies: ['Перезвоните мне', 'Какие услуги вы оказываете?']}];
     }
     if (has(q, ['облак', 'cloud', 'аренд', 'удаленн 1с', '1с онлайн', 'онлайн 1с'])) {
       return [{p: '<b>1С в облаке</b> — от 1 595 ₽ в месяц за пользователя. Работаете в своей 1С из любого места, без своего сервера; обновления и резервные копии — на нашей стороне.'},
@@ -160,7 +160,7 @@
       list.push({t: 'Онлайн-кассы и оборудование', url: '/shop/'}, {t: '1С в облаке', url: '/cloud/1c/'});
       return [{p: NAME + ' — IT для бизнеса. Чем можем помочь:'}, {list: list}, {p: 'Спросите про конкретную услугу — расскажу подробнее и назову цену.'}, {replies: ['Сколько стоит 1С в облаке?', 'Перезвоните мне']}];
     }
-    if (LIVE.live) return [{p: 'Точного ответа у меня нет — передам вопрос менеджеру, он ответит здесь же, в этом окне.' + (LIVE.online ? '' : ' Сейчас нерабочее время: ответим Пн–Пт, 9:00–18:00 (Томск).')}, {live: text}];
+    if (LIVE.live) return [{p: 'Точного ответа у меня нет — передам вопрос менеджеру, он ответит здесь же, в этом окне.' + (LIVE.online ? '' : '')}, {live: text}];
     return [{p: 'Точного ответа у меня нет — передам вопрос менеджеру. Оставьте, пожалуйста, контакты.'}, {form: 'question', message: text}];
   }
 
@@ -250,7 +250,7 @@
   }
 
   function formEl(bl, m) {
-    if (m.sent) return el('p', '', '<b>Заявка отправлена.</b> Менеджер свяжется с вами в рабочее время.');
+    if (m.sent) return el('p', '', '<b>Заявка отправлена.</b> Менеджер свяжется с вами.');
     var q = bl.form === 'question';
     var f = el('form', 'gmc-form');
     f.noValidate = true;
@@ -282,7 +282,7 @@
       fetch('/local/gomark-site/fab/callback.php', {method: 'POST', body: body, credentials: 'same-origin'})
         .then(function (r) { return r.json().catch(function () { return {ok: false}; }); })
         .then(function (j) {
-          if (j && j.ok) { m.sent = true; save(); renderAll(); bot([{done: q ? 'Вопрос передан менеджеру — ответим в рабочее время.' : 'Перезвоним в рабочее время: Пн–Пт, 9:00–18:00 (Томск).'}]); }
+          if (j && j.ok) { m.sent = true; save(); renderAll(); bot([{done: q ? 'Вопрос передан менеджеру — скоро ответим.' : 'Заявка принята — менеджер перезвонит.'}]); }
           else { err.textContent = (j && j.error) || ('Не получилось отправить. Позвоните: ' + PHONE + '.'); btn.disabled = false; }
         })
         .catch(function () { err.textContent = 'Нет связи. Позвоните: ' + PHONE + '.'; btn.disabled = false; });
@@ -317,7 +317,7 @@
           if (!j || !j.ok || !j.token) { err.textContent = (j && j.error) || ('Не получилось. Позвоните: ' + PHONE + '.'); btn.disabled = false; return; }
           lv = {t: j.token, id: j.id, a: 0}; lset(lv);
           m.sent = true; state.live = true; save(); setTitle();
-          state.msgs.push({who: 'sys', ts: Date.now(), text: 'Вы на связи с менеджером ' + NAME + '. Ответ придёт сюда' + (j.online ? '' : ' в рабочее время (Пн–Пт, 9:00–18:00, Томск)') + '.'});
+          state.msgs.push({who: 'sys', ts: Date.now(), text: 'Вы на связи с менеджером ' + NAME + '. Ответ придёт сюда' + (j.online ? '' : '') + '.'});
           save(); renderAll();
           if (bl.live) sendLive(bl.live); else focusInput();
           schedulePoll(1500);
@@ -339,7 +339,7 @@
   /* перейти к менеджеру: диалог уже есть — сразу в чат, нет — форма контакта */
   function toManager(seed) {
     open();
-    if (!LIVE.live) { bot([{p: 'Напишите вопрос и оставьте контакты — менеджер ответит в рабочее время.'}, {form: 'question', message: seed || ''}]); return; }
+    if (!LIVE.live) { bot([{p: 'Напишите вопрос и оставьте контакты — менеджер ответит здесь или по контактам.'}, {form: 'question', message: seed || ''}]); return; }
     if (view !== 'main') show('main');
     if (hasLv()) {
       if (!state.live) { state.live = true; state.msgs.push({who: 'sys', ts: Date.now(), text: 'Вы на связи с менеджером ' + NAME + '.'}); save(); setTitle(); renderAll(); }
@@ -351,14 +351,14 @@
       post({act: 'start', kind: 'chat', company: CO, page: location.pathname, history: transcript()}).then(function (j) {
         if (!j || !j.ok) { bot([{p: (j && j.error) || ('Не получилось подключить менеджера. Позвоните: ' + PHONE + '.')}]); return; }
         lv = {t: j.token, id: j.id, a: 0}; lset(lv); state.live = true; setTitle();
-        state.msgs.push({who: 'sys', ts: Date.now(), text: 'Вы на связи с менеджером ' + NAME + '. Ответ придёт сюда' + (j.online ? '' : ' в рабочее время (Пн–Пт, 9:00–18:00, Томск)') + '.'});
+        state.msgs.push({who: 'sys', ts: Date.now(), text: 'Вы на связи с менеджером ' + NAME + '. Ответ придёт сюда' + (j.online ? '' : '') + '.'});
         save(); renderAll();
         if (seed) sendLive(seed); else focusInput();
         schedulePoll(1500);
       });
       return;
     }
-    bot([{p: 'Менеджер ответит здесь же, в этом окне.' + (LIVE.online ? '' : ' Сейчас нерабочее время: ответим Пн–Пт, 9:00–18:00 (Томск).') + ' Оставьте телефон или e-mail — чтобы ответ не потерялся.'}, {live: seed || ''}]);
+    bot([{p: 'Менеджер ответит здесь же, в этом окне.' + (LIVE.online ? '' : '') + ' Оставьте телефон или e-mail — чтобы ответ не потерялся.'}, {live: seed || ''}]);
   }
 
   function sendLive(text) {
@@ -788,7 +788,7 @@
         if (state.live) { lv = null; lset(null); }
         state = {msgs: []}; save(); setTitle(); renderAll(); greet();
       }
-      if (act === 'callback') { open(); bot([{p: 'Оставьте имя и телефон — менеджер перезвонит в рабочее время: Пн–Пт, 9:00–18:00 (Томск).'}, {form: 'callback'}]); }
+      if (act === 'callback') { open(); bot([{p: 'Оставьте имя и телефон — менеджер перезвонит.'}, {form: 'callback'}]); }
       if (act === 'question') toManager('');
       if (act === 'tickets') show('tickets');
       if (act === 'newticket') show('new', pendingCtx);
