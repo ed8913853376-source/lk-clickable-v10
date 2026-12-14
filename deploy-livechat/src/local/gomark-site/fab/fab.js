@@ -40,8 +40,15 @@
   var ls = (function () { try { return window.localStorage; } catch (e) { return null; } })();
   function lget() { try { return JSON.parse(ls.getItem(LKEY)) || null; } catch (e) { return null; } }
   function lset(v) { try { if (v) ls.setItem(LKEY, JSON.stringify(v)); else ls.removeItem(LKEY); } catch (e) {} }
-  var lv = lget(); // {t: токен диалога, a: последний полученный id}
+  var lv = lget(); // {t: токен диалога (гость), id: номер диалога, a: последний полученный id}
   var unread = 0, pollTimer = null, polling = false;
+  /* клиент кабинета: компании, вкладка «Обращения» */
+  var ME = {auth: false, name: '', companies: []}, CO = 0, view = 'main', tk = null, tkTimer = null, tUnread = 0, listTimer = null, pendingCtx = null;
+  function coSave(v) { CO = v; try { ls.setItem('gmChatCo', String(v)); } catch (e) {} }
+  function coLoad() { var v = 0; try { v = +ls.getItem('gmChatCo') || 0; } catch (e) {} return ME.companies.some(function (c) { return c.id === v; }) ? v : (ME.companies[0] ? ME.companies[0].id : 0); }
+  function lvParams() { return lv && lv.t ? {token: lv.t} : {id: lv ? lv.id : 0}; }
+  function lvQuery() { return lv && lv.t ? 'token=' + encodeURIComponent(lv.t) : 'id=' + (lv ? lv.id : 0); }
+  function hasLv() { return !!(lv && (lv.t || lv.id)); }
   function sessid() { return (window.BX && BX.bitrix_sessid) ? BX.bitrix_sessid() : ''; }
   function post(params) {
     params.sessid = sessid();
@@ -173,6 +180,7 @@
         '<div class="gmc-title"><span class="gmc-ava">' + I.spark + '</span><span class="gmc-tt">Помощник ' + NAME + '</span></div>' +
         '<button type="button" class="gmc-ib" data-act="restart" aria-label="Начать заново" title="Начать заново">' + I.restart + '</button>' +
         '<button type="button" class="gmc-ib" data-act="min" aria-label="Свернуть" title="Свернуть">' + I.min + '</button></div>' +
+      '<div class="gmc-tabs" role="tablist" hidden><button type="button" role="tab" data-tab="main" class="is-on">Помощник</button><button type="button" role="tab" data-tab="tickets">Обращения<span class="gmc-tcount" hidden></span></button></div>' +
       '<div class="gmc-menu" role="menu"><button type="button" role="menuitem" data-act="callback">Заказать звонок</button><button type="button" role="menuitem" data-act="question">Написать менеджеру</button>' +
         '<a role="menuitem" href="' + PHONE_HREF + '">Позвонить: ' + PHONE + '</a><a role="menuitem" href="' + TG + '" target="_blank" rel="noopener">Написать в Telegram</a></div>' +
       '<div class="gmc-log" aria-live="polite"></div>' +
@@ -284,7 +292,7 @@
 
   /* форма начала живого чата: имя, телефон или e-mail, согласие */
   function liveForm(bl, m) {
-    if (m.sent || (lv && lv.t)) return el('p', 'gmc-muted', 'Чат с менеджером открыт — пишите в поле ниже.');
+    if (m.sent || hasLv()) return el('p', 'gmc-muted', 'Чат с менеджером открыт — пишите в поле ниже.');
     var f = el('form', 'gmc-form');
     f.noValidate = true;
     f.innerHTML =
@@ -307,7 +315,7 @@
       post({act: 'start', name: fld('name').value.trim(), contact: c, agree: 'Y', website: fld('website').value, page: location.pathname, history: transcript()})
         .then(function (j) {
           if (!j || !j.ok || !j.token) { err.textContent = (j && j.error) || ('Не получилось. Позвоните: ' + PHONE + '.'); btn.disabled = false; return; }
-          lv = {t: j.token, a: 0}; lset(lv);
+          lv = {t: j.token, id: j.id, a: 0}; lset(lv);
           m.sent = true; state.live = true; save(); setTitle();
           state.msgs.push({who: 'sys', ts: Date.now(), text: 'Вы на связи с менеджером ' + NAME + '. Ответ придёт сюда' + (j.online ? '' : ' в рабочее время (Пн–Пт, 9:00–18:00, Томск)') + '.'});
           save(); renderAll();
@@ -332,10 +340,22 @@
   function toManager(seed) {
     open();
     if (!LIVE.live) { bot([{p: 'Напишите вопрос и оставьте контакты — менеджер ответит в рабочее время.'}, {form: 'question', message: seed || ''}]); return; }
-    if (lv && lv.t) {
+    if (view !== 'main') show('main');
+    if (hasLv()) {
       if (!state.live) { state.live = true; state.msgs.push({who: 'sys', ts: Date.now(), text: 'Вы на связи с менеджером ' + NAME + '.'}); save(); setTitle(); renderAll(); }
       if (seed) sendLive(seed); else focusInput();
       schedulePoll(500);
+      return;
+    }
+    if (ME.auth) { // клиент кабинета: без анкеты, контакт — из учётной записи
+      post({act: 'start', kind: 'chat', company: CO, page: location.pathname, history: transcript()}).then(function (j) {
+        if (!j || !j.ok) { bot([{p: (j && j.error) || ('Не получилось подключить менеджера. Позвоните: ' + PHONE + '.')}]); return; }
+        lv = {t: j.token, id: j.id, a: 0}; lset(lv); state.live = true; setTitle();
+        state.msgs.push({who: 'sys', ts: Date.now(), text: 'Вы на связи с менеджером ' + NAME + '. Ответ придёт сюда' + (j.online ? '' : ' в рабочее время (Пн–Пт, 9:00–18:00, Томск)') + '.'});
+        save(); renderAll();
+        if (seed) sendLive(seed); else focusInput();
+        schedulePoll(1500);
+      });
       return;
     }
     bot([{p: 'Менеджер ответит здесь же, в этом окне.' + (LIVE.online ? '' : ' Сейчас нерабочее время: ответим Пн–Пт, 9:00–18:00 (Томск).') + ' Оставьте телефон или e-mail — чтобы ответ не потерялся.'}, {live: seed || ''}]);
@@ -343,10 +363,11 @@
 
   function sendLive(text) {
     text = String(text || '').trim().slice(0, 2000);
-    if (!text || !lv || !lv.t) return;
+    if (!text || !hasLv()) return;
     var m = {who: 'me', ts: Date.now(), text: text, st: 'sending'};
     state.msgs.push(m); save(); renderAll();
-    post({act: 'send', token: lv.t, text: text}).then(function (j) {
+    var pp = lvParams(); pp.act = 'send'; pp.text = text;
+    post(pp).then(function (j) {
       if (j && j.ok) { m.st = ''; m.sid = j.id; }
       else { m.st = 'err'; if (j && j.error === 'gone') endLive('Чат завершён. Чтобы написать снова, нажмите «Написать менеджеру» в меню.'); }
       save(); renderAll(); schedulePoll(1500);
@@ -362,16 +383,19 @@
   function badge() {
     var b = root.querySelector('.gmc-badge');
     if (!b) return;
-    b.hidden = !unread; b.textContent = unread > 9 ? '9+' : String(unread);
-    root.querySelector('.gmc-launch').setAttribute('aria-label', unread ? 'Новый ответ менеджера: ' + unread : 'Открыть помощника ' + NAME);
+    var n = unread + tUnread;
+    b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
+    root.querySelector('.gmc-launch').setAttribute('aria-label', n ? 'Новый ответ менеджера: ' + n : 'Открыть помощника ' + NAME);
+    var tc = root.querySelector('.gmc-tcount'); if (tc) { tc.hidden = !tUnread; tc.textContent = String(tUnread); }
   }
 
   function poll() {
-    if (!lv || !lv.t || polling) return schedulePoll();
+    if (!hasLv() || polling) return schedulePoll();
     polling = true;
     // новый визит (переписка этой вкладки пуста) — загрузить весь диалог с начала
     var restore = !state.msgs.length;
-    fetch(LIVE_URL + '?act=poll&token=' + encodeURIComponent(lv.t) + '&after=' + (restore ? 0 : (lv.a || 0)), {credentials: 'same-origin'})
+    var seenNow = root.classList.contains('is-open') && view === 'main' && !document.hidden ? (lv.a || 0) : 0;
+    fetch(LIVE_URL + '?act=poll&' + lvQuery() + '&after=' + (restore ? 0 : (lv.a || 0)) + '&seen=' + seenNow, {credentials: 'same-origin'})
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
         polling = false;
@@ -390,8 +414,8 @@
           if (j.status === 'open') { state.live = true; setTitle(); }
         }
         if (j.status === 'closed' && state.live) { state.live = false; setTitle(); state.msgs.push({who: 'sys', ts: Date.now(), text: 'Чат завершён. Если остались вопросы — напишите снова, менеджер ответит.'}); }
-        if ((j.msgs || []).length) { save(); if (logEl) renderAll(); }
-        if (fresh && !restore && !root.classList.contains('is-open')) { unread += fresh; badge(); }
+        if ((j.msgs || []).length) { save(); if (logEl && view === 'main') renderAll(); }
+        if (fresh && !restore && (!root.classList.contains('is-open') || view !== 'main')) { unread += fresh; badge(); }
         schedulePoll();
       })
       .catch(function () { polling = false; schedulePoll(); });
@@ -399,9 +423,173 @@
 
   function schedulePoll(ms) {
     clearTimeout(pollTimer);
-    if (!lv || !lv.t) return;
+    if (!hasLv()) return;
     var openNow = root.classList.contains('is-open') && !document.hidden;
     pollTimer = setTimeout(poll, ms != null ? ms : (openNow ? 4000 : 20000));
+  }
+
+  /* ---------- обращения клиента кабинета ---------- */
+  var ST_CLS = {new: 'is-new', in_progress: 'is-work', waiting: 'is-wait', resolved: 'is-done'};
+  function fmtDate(ts) { var d = new Date(ts), n = new Date(); return d.toDateString() === n.toDateString() ? time(ts) : ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function setTabs() {
+    var t = root.querySelector('.gmc-tabs'); if (!t) return;
+    t.hidden = !(ME.auth && LIVE.live);
+    t.querySelectorAll('[data-tab]').forEach(function (b) { var on = b.getAttribute('data-tab') === (view === 'main' ? 'main' : 'tickets'); b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    root.setAttribute('data-view', view);
+  }
+  function show(v, arg) {
+    clearTimeout(tkTimer);
+    if (v !== 'ticket') tk = null;
+    view = v; setTabs();
+    if (v === 'main') { renderAll(); if (state.msgs.length === 0) greet(); unread = 0; badge(); return; }
+    if (v === 'tickets') return renderTickets();
+    if (v === 'new') return renderNew(arg || null);
+  }
+  function coSelect() {
+    if (ME.companies.length < 2) return null;
+    var sel = el('select', 'gmc-co'); sel.setAttribute('aria-label', 'Организация');
+    ME.companies.forEach(function (c) { var o = el('option', '', esc(c.name)); o.value = c.id; if (c.id === CO) o.selected = true; sel.appendChild(o); });
+    return sel;
+  }
+  function loadTickets() {
+    return fetch(LIVE_URL + '?act=list&company=' + CO, {credentials: 'same-origin'}).then(function (r) { return r.json(); })
+      .then(function (j) { var l = (j && j.tickets) || []; tUnread = l.reduce(function (a, t) { return a + (t.unread || 0); }, 0); badge(); return l; })
+      .catch(function () { return []; });
+  }
+  function ticketRow(t, onOpen) {
+    var b = el('button', 'gmc-tk' + (t.unread ? ' is-unread' : '')); b.type = 'button';
+    b.innerHTML = '<span class="gmc-tk__top"><span class="gmc-tk__n">№' + t.id + '</span><span class="gmc-st ' + (ST_CLS[t.status] || '') + '">' + esc(t.statusLabel) + '</span><span class="gmc-tk__d">' + fmtDate(t.updated) + '</span></span>'
+      + '<span class="gmc-tk__t">' + esc(t.title || 'Обращение') + '</span>'
+      + (t.ctx ? '<span class="gmc-tk__c">' + esc(t.ctx.title) + '</span>' : '')
+      + (t.last ? '<span class="gmc-tk__l">' + (t.last.dir === 'out' ? esc(t.last.author || 'Менеджер') + ': ' : '') + esc(t.last.text) + '</span>' : '');
+    b.addEventListener('click', function () { onOpen(t); });
+    return b;
+  }
+  function renderTickets(filterCtx) {
+    logEl.innerHTML = '';
+    var top = el('div', 'gmc-tkbar');
+    var sel = coSelect();
+    if (sel) { sel.addEventListener('change', function () { coSave(+sel.value); renderTickets(filterCtx); }); top.appendChild(sel); }
+    var nb = el('button', 'gmc-btn gmc-btn--sm', 'Новое обращение'); nb.type = 'button';
+    nb.addEventListener('click', function () { show('new', filterCtx || null); });
+    top.appendChild(nb);
+    logEl.appendChild(top);
+    var box = el('div', 'gmc-tklist', '<p class="gmc-muted">Загрузка…</p>'); logEl.appendChild(box);
+    loadTickets().then(function (l) {
+      if (filterCtx) l = l.filter(function (t) { return t.ctx && t.ctx.type === filterCtx.type && String(t.ctx.id) === String(filterCtx.id) && t.status !== 'resolved'; });
+      box.innerHTML = '';
+      if (filterCtx) box.appendChild(el('p', 'gmc-muted', 'Открытые обращения: ' + esc(filterCtx.title)));
+      if (!l.length) box.appendChild(el('p', 'gmc-muted', filterCtx ? 'Открытых обращений нет.' : 'Обращений пока нет. Напишите вопрос — менеджер ответит здесь же, а уведомление придёт на почту.'));
+      l.forEach(function (t) { box.appendChild(ticketRow(t, function () { openTicket(t.id); })); });
+    });
+  }
+  function renderNew(ctx) {
+    view = 'new'; setTabs();
+    logEl.innerHTML = '';
+    var back = el('button', 'gmc-back', '← Все обращения'); back.type = 'button'; back.addEventListener('click', function () { show('tickets'); });
+    logEl.appendChild(back);
+    var f = el('form', 'gmc-form gmc-newtk'); f.noValidate = true;
+    f.innerHTML = '<h3>Новое обращение</h3>' + (ctx ? '<p class="gmc-tk__c">' + esc(ctx.title) + '</p>' : '') +
+      '<label>Опишите вопрос<textarea name="text" rows="5" maxlength="2000" placeholder="Что произошло и с чем нужна помощь?"></textarea></label>' +
+      '<div class="gmc-err" role="alert"></div><button type="submit" class="gmc-btn">Создать обращение</button>';
+    var sel = coSelect();
+    if (sel) { var lab = el('label', '', 'Организация'); lab.appendChild(sel); f.insertBefore(lab, f.querySelector('label')); sel.addEventListener('change', function () { coSave(+sel.value); }); }
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = f.querySelector('textarea').value.trim(), err = f.querySelector('.gmc-err'), btn = f.querySelector('.gmc-btn');
+      if (t.length < 10) { err.textContent = 'Опишите вопрос подробнее — хотя бы 10 символов.'; return; }
+      btn.disabled = true; err.textContent = '';
+      post({act: 'start', kind: 'ticket', company: CO, page: location.pathname, ctx_type: ctx ? ctx.type : '', ctx_id: ctx ? ctx.id : '', ctx_title: ctx ? ctx.title : ''})
+        .then(function (j) {
+          if (!j || !j.ok) throw new Error((j && j.error) || '');
+          return post({act: 'send', id: j.id, text: t}).then(function () { openTicket(j.id); });
+        })
+        .catch(function (x) { err.textContent = (x && x.message) || ('Не получилось создать обращение. Позвоните: ' + PHONE + '.'); btn.disabled = false; });
+    });
+    logEl.appendChild(f);
+    setTimeout(function () { var ta = f.querySelector('textarea'); if (ta && window.innerWidth > 600) ta.focus(); }, 60);
+  }
+  function srvMsg(x) {
+    if (x.dir === 'sys') return el('div', 'gmc-sys', esc(x.text));
+    if (x.dir === 'out') {
+      var w = el('div', 'gmc-msg gmc-bot gmc-mgr'); w.appendChild(el('span', 'gmc-ava', I.person));
+      w.appendChild(el('div', 'gmc-meta', esc(x.author || 'Менеджер') + ' ' + time(x.ts)));
+      var b = el('div', 'gmc-body'); var p = el('p', 'gmc-pre'); p.textContent = x.text; b.appendChild(p); w.appendChild(b); return w;
+    }
+    var m = el('div', 'gmc-msg gmc-me');
+    m.appendChild(el('div', 'gmc-meta', (x.author && x.author !== ME.name ? esc(x.author) : 'Вы') + ' ' + time(x.ts)));
+    var bb = el('div', 'gmc-bub'); bb.textContent = x.text; m.appendChild(bb);
+    if (x.st === 'sending') m.appendChild(el('div', 'gmc-st', 'Отправляется…'));
+    if (x.st === 'err') m.appendChild(el('div', 'gmc-st is-err', 'Не отправлено — проверьте связь и напишите ещё раз.'));
+    return m;
+  }
+  function renderTicket() {
+    if (view !== 'ticket' || !tk) return;
+    logEl.innerHTML = '';
+    var c = tk.card || {};
+    var hd = el('div', 'gmc-tkhead');
+    var back = el('button', 'gmc-back', '← Все обращения'); back.type = 'button'; back.addEventListener('click', function () { show('tickets'); });
+    hd.appendChild(back);
+    hd.appendChild(el('div', 'gmc-tkhead__t', 'Обращение №' + tk.id + (c.statusLabel ? ' <span class="gmc-st ' + (ST_CLS[c.status] || '') + '">' + esc(c.statusLabel) + '</span>' : '')));
+    if (c.title) hd.appendChild(el('div', 'gmc-tkhead__s', esc(c.title)));
+    if (c.ctx) hd.appendChild(el('div', 'gmc-tk__c', esc(c.ctx.title)));
+    logEl.appendChild(hd);
+    tk.msgs.forEach(function (x) { logEl.appendChild(srvMsg(x)); });
+    if (c.status === 'resolved') logEl.appendChild(el('p', 'gmc-sys', 'Обращение решено. Если вопрос остался — напишите, и оно откроется снова.'));
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function openTicket(id) {
+    open();
+    clearTimeout(tkTimer);
+    view = 'ticket'; setTabs();
+    tk = {id: id, a: 0, msgs: [], card: null};
+    logEl.innerHTML = '<p class="gmc-muted" style="padding:16px">Загрузка…</p>';
+    pollTicket(true);
+  }
+  function pollTicket(first) {
+    if (view !== 'ticket' || !tk) return;
+    var cur = tk;
+    var seen = root.classList.contains('is-open') && !document.hidden ? cur.a : 0;
+    fetch(LIVE_URL + '?act=' + (first ? 'open' : 'poll') + '&id=' + cur.id + '&after=' + cur.a + '&seen=' + seen, {credentials: 'same-origin'})
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (tk !== cur) return;
+        if (!j || !j.ok) { logEl.innerHTML = '<p class="gmc-muted" style="padding:16px">Обращение не найдено.</p>'; return; }
+        var changed = first || (j.msgs || []).length || !cur.card || cur.card.status !== j.card.status;
+        cur.card = j.card;
+        (j.msgs || []).forEach(function (x) { cur.a = Math.max(cur.a, x.id); cur.msgs = cur.msgs.filter(function (y) { return !(y.tmp && x.dir === 'in' && y.text === x.text); }); cur.msgs.push(x); });
+        if (changed) renderTicket();
+        if (first) loadTickets();
+      })
+      .catch(function () {})
+      .then(function () { clearTimeout(tkTimer); if (tk === cur) tkTimer = setTimeout(function () { pollTicket(false); }, root.classList.contains('is-open') && !document.hidden ? 4000 : 20000); });
+  }
+  function sendTicket(text) {
+    text = String(text || '').trim().slice(0, 2000);
+    if (!text || !tk) return;
+    var cur = tk, m = {dir: 'in', author: ME.name, text: text, ts: Date.now(), tmp: true, st: 'sending'};
+    cur.msgs.push(m); renderTicket();
+    post({act: 'send', id: cur.id, text: text}).then(function (j) {
+      if (j && j.ok) { m.st = ''; } else m.st = 'err';
+      renderTicket(); clearTimeout(tkTimer); tkTimer = setTimeout(function () { pollTicket(false); }, 800);
+    }).catch(function () { m.st = 'err'; renderTicket(); });
+  }
+  /* обращение по объекту: открытых нет — форма; одно — сразу оно; несколько — выбор */
+  function ticketFor(ctx) {
+    open();
+    if (!ME.auth || !LIVE.live) { toManager(ctx && ctx.title ? 'Вопрос: ' + ctx.title : ''); return; }
+    loadTickets().then(function (l) {
+      var mine = l.filter(function (t) { return t.ctx && ctx && t.ctx.type === ctx.type && String(t.ctx.id) === String(ctx.id) && t.status !== 'resolved'; });
+      if (!mine.length) { pendingCtx = ctx; show('new', ctx); }
+      else if (mine.length === 1) openTicket(mine[0].id);
+      else { view = 'tickets'; setTabs(); renderTickets(ctx); }
+    });
+  }
+  function refreshList() {
+    clearTimeout(listTimer);
+    if (!(ME.auth && LIVE.live)) return;
+    if (!document.hidden) loadTickets();
+    listTimer = setTimeout(refreshList, 30000);
   }
 
   function transcript() {
@@ -414,6 +602,7 @@
   }
 
   function renderAll() {
+    if (view !== 'main') return;
     logEl.innerHTML = '';
     state.msgs.forEach(function (m) { logEl.appendChild(renderMsg(m)); });
     logEl.scrollTop = logEl.scrollHeight;
@@ -426,7 +615,9 @@
     text = String(text || '').trim();
     if (!text || busy) return;
     open();
-    if (state.live && lv && lv.t) { sendLive(text); return; }
+    if (view === 'ticket' && tk) { sendTicket(text); return; }
+    if (view !== 'main') show('main');
+    if (state.live && hasLv()) { sendLive(text); return; }
     state.msgs.push({who: 'me', ts: Date.now(), text: text.slice(0, 1000)});
     save(); renderAll();
     busy = true;
@@ -437,7 +628,7 @@
       setTimeout(function () {
         busy = false; typing.remove();
         var a = answer(text), lb = a.filter(function (b) { return b.live != null; })[0];
-        if (lb && lv && lv.t) { toManager(lb.live); return; } // диалог с менеджером уже есть — сразу туда
+        if (lb && (hasLv() || ME.auth)) { toManager(lb.live); return; } // диалог есть или клиент кабинета — сразу к менеджеру
         bot(a);
       }, 650);
     });
@@ -453,7 +644,7 @@
     root.querySelector('.gmc-launch').setAttribute('aria-expanded', mode ? 'true' : 'false');
     if (mode) { tipsEl.innerHTML = ''; setFlag(TIPS_KEY); }
     state.mode = mode || ''; save();
-    if (mode === 'open') { unread = 0; badge(); }
+    if (mode === 'open' && view === 'main') { unread = 0; badge(); }
     schedulePoll(mode === 'open' ? 300 : null);
     var t = root.querySelector(mode === 'open' ? 'textarea[data-in=p]' : 'textarea[data-in=b]');
     if (mode && t && window.innerWidth > 600) setTimeout(function () { t.focus(); }, 60);
@@ -477,6 +668,78 @@
     for (var i = 0; i < items.length; i++) (function (n, k) { setTimeout(function () { n.classList.add('is-in'); }, 80 + k * 140); })(items[i], i);
   }
 
+  /* ссылки из писем: ?gmchat=<номер> (клиент кабинета) или ?gmchat=<номер>.<подпись> (гость) */
+  function deepLink() {
+    var k = '';
+    try { k = new URLSearchParams(location.search).get('gmchat') || ''; } catch (e) {}
+    if (!k) return;
+    try { var u = new URL(location.href); u.searchParams.delete('gmchat'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+    if (/^\d+\.[0-9a-f]{32}$/.test(k)) {
+      post({act: 'resume', k: k}).then(function (j) {
+        if (!j || !j.ok) { open(); bot([{p: (j && j.error) || 'Ссылка устарела. Напишите нам снова — менеджер ответит.'}]); return; }
+        lv = {t: j.token, id: j.id, a: 0}; lset(lv); state = {msgs: [], live: true}; save(); open(); setTitle(); poll();
+      });
+    } else if (/^\d+$/.test(k) && ME.auth) {
+      fetch(LIVE_URL + '?act=open&id=' + k, {credentials: 'same-origin'}).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) return;
+        if (j.card.kind === 'ticket') openTicket(+k);
+        else { lv = {id: +k, a: 0}; lset(lv); state = {msgs: [], live: true}; save(); open(); setTitle(); poll(); }
+      });
+    }
+  }
+
+  /* личный кабинет: старый чат из макета убираем, его кнопки ведут в этот чат */
+  function cabinet() {
+    if (!/^\/personal\//.test(location.pathname)) return;
+    var st = document.createElement('style');
+    st.textContent = '#full-chat-host,.fc-launcher,.fc-overlay{display:none!important}body.fc-enabled .demo-footer{padding-bottom:0}';
+    document.head.appendChild(st);
+    var api = Object.freeze({open: function () { toManager(''); }, close: function () { setMode(''); }, reset: function () {}});
+    try { window.GoMarkChat = api; } catch (e) {}
+    setTimeout(function () { try { window.GoMarkChat = api; } catch (e) {} }, 1500);
+    // кнопки кабинета, которые открывали демо-чат
+    window.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-action]');
+      if (!b || root.contains(b)) return;
+      var a = b.getAttribute('data-action');
+      if (a === 'order-question') {
+        e.preventDefault(); e.stopPropagation();
+        var id = b.getAttribute('data-id') || '';
+        ticketFor({type: 'order', id: id, title: 'Заказ №' + id});
+      } else if (['help', 'client-help', 'account-help', 'wb-client-help', 'so-help', 'remote-chat'].indexOf(a) !== -1) {
+        e.preventDefault(); e.stopPropagation();
+        if (ME.auth && LIVE.live) { open(); show('tickets'); } else toManager('');
+      }
+    }, true);
+    // раздел «Обращения»: вместо демо-формы — настоящие обращения
+    function fixSupport() {
+      var f = document.getElementById('support-form');
+      if (!f) return;
+      var card = f.closest('.support-card') || f.parentNode;
+      if (!card || card.getAttribute('data-gm') === '1') return;
+      card.setAttribute('data-gm', '1');
+      card.innerHTML = '<div class="gm-tk-head"><div><h2>Обращения</h2><p class="muted">Вопросы менеджеру GoMark. Ответ придёт в окно чата и на почту.</p></div>'
+        + '<button type="button" class="gm-tk-new">Новое обращение</button></div><div class="gm-tk-list"><p class="muted">Загрузка…</p></div>';
+      card.querySelector('.gm-tk-new').addEventListener('click', function () { if (ME.auth && LIVE.live) { open(); show('new'); } else toManager(''); });
+      var box = card.querySelector('.gm-tk-list');
+      if (!(ME.auth && LIVE.live)) { box.innerHTML = '<p class="muted">Напишите менеджеру в окне чата — кнопка внизу справа.</p>'; return; }
+      loadTickets().then(function (l) {
+        box.innerHTML = l.length ? '' : '<p class="muted">Обращений пока нет.</p>';
+        l.forEach(function (t) { box.appendChild(ticketRow(t, function () { openTicket(t.id); })); });
+      });
+    }
+    fixSupport();
+    new MutationObserver(function () { fixSupport(); }).observe(document.body, {childList: true, subtree: true});
+  }
+
+  window.gmChat = {
+    open: function () { open(); },
+    manager: function (seed) { toManager(seed || ''); },
+    tickets: function () { open(); show('tickets'); },
+    ticket: function (ctx) { ticketFor(ctx || null); },
+    openTicket: function (id) { openTicket(+id); }
+  };
+
   window.__gmFabAnswer = function (t) { return getData().then(function () { return answer(t); }); }; // для проверки
 
   function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
@@ -498,12 +761,14 @@
       menu.classList.remove('is-on');
       if (act === 'min') setMode('');
       if (act === 'restart') {
-        if (state.live && lv && lv.t) post({act: 'close', token: lv.t});
+        if (state.live && hasLv()) { var cp = lvParams(); cp.act = 'close'; post(cp); }
         if (state.live) { lv = null; lset(null); }
         state = {msgs: []}; save(); setTitle(); renderAll(); greet();
       }
       if (act === 'callback') { open(); bot([{p: 'Оставьте имя и телефон — менеджер перезвонит в рабочее время: Пн–Пт, 9:00–18:00 (Томск).'}, {form: 'callback'}]); }
       if (act === 'question') toManager('');
+      if (act === 'tickets') show('tickets');
+      if (act === 'newticket') show('new', pendingCtx);
     });
 
     root.querySelectorAll('.gmc-input').forEach(function (box) {
@@ -518,9 +783,18 @@
     document.addEventListener('click', function (e) { if (root.classList.contains('is-bar') && !root.contains(e.target)) setMode(''); });
 
     setTitle();
+    root.querySelector('.gmc-tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tab]'); if (!b) return;
+      show(b.getAttribute('data-tab') === 'main' ? 'main' : 'tickets');
+    });
     fetch(LIVE_URL + '?act=state', {credentials: 'same-origin'}).then(function (r) { return r.json(); })
-      .then(function (j) { LIVE.live = !!(j && j.live); LIVE.online = !!(j && j.online); }).catch(function () {});
-    if (lv && lv.t) schedulePoll(800);
+      .then(function (j) {
+        LIVE.live = !!(j && j.live); LIVE.online = !!(j && j.online);
+        ME = (j && j.me) || ME; CO = coLoad();
+        if (LIVE.live && ME.auth && j.chat && !hasLv()) { lv = {id: j.chat.id, a: 0}; lset(lv); schedulePoll(500); }
+        setTabs(); refreshList(); deepLink(); cabinet();
+      }).catch(function () {});
+    if (hasLv()) schedulePoll(800);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) schedulePoll(300); });
 
     // подсказки над кнопкой — через 6 с, один раз за визит

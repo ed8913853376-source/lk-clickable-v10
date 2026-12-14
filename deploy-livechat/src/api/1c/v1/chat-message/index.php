@@ -3,7 +3,7 @@
  * GoMark 14.12.2026 — приём ответа менеджера из 1С в чат сайта.
  * POST https://gomark.ru/api/1c/v1/chat-message
  * Authorization: Bearer <токен из /bitrix/admin/gm_chat.php>
- * Тело (JSON): {"event_id":"…","dialog_id":"s-12","kind":"message"|"close","text":"…","manager":{"name":"…"},"sent_at":"…"}
+ * Тело (JSON): {"event_id":"…","dialog_id":"s-12","kind":"message"|"status"|"close","text":"…","status":"new|in_progress|waiting|resolved","manager":{"name":"…"},"sent_at":"…"}
  * Ответ: 200 {"ok":true} (повтор с тем же event_id — тоже 200), 400/401/404 {"ok":false,"error":"…"}.
  */
 define('NO_KEEP_STATISTIC', true);
@@ -45,7 +45,12 @@ $d = GmChat::byId($did);
 if (!$d) gmApiOut(404, ['ok' => false, 'error' => 'DIALOG_NOT_FOUND']);
 
 if ($kind === 'close') {
-    if ((string)$d['STATUS'] === 'open') GmChat::close($did, 'manager');
+    GmChat::close($did, 'manager');
+    gmApiOut(200, ['ok' => true]);
+}
+if ($kind === 'status') {
+    $st = (string)($j['status'] ?? '');
+    if (!GmChat::status($did, $st, 'manager')) gmApiOut(400, ['ok' => false, 'error' => 'BAD_STATUS']);
     gmApiOut(200, ['ok' => true]);
 }
 

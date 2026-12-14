@@ -26,9 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_bitrix_sessid()) {
         GmChat::setOpt('send1c', ($_POST['send1c'] ?? '') === 'Y' ? 'Y' : 'N');
         $mail = trim((string)($_POST['notify'] ?? ''));
         GmChat::setOpt('notify', filter_var($mail, FILTER_VALIDATE_EMAIL) ? $mail : '');
-        // агент досылки в 1С — только когда отправка включена
-        CAgent::RemoveAgent(GmChat::AGENT, '');
-        if (GmChat::opt('send1c') === 'Y') CAgent::AddAgent(GmChat::AGENT, '', 'N', 120);
+        GmChat::setOpt('requests', ($_POST['requests'] ?? '') === 'Y' ? 'Y' : 'N');
+        GmChat::setOpt('mail_client', ($_POST['mail_client'] ?? '') === 'Y' ? 'Y' : 'N');
+        GmChat::setOpt('test_company', (string)max(0, (int)($_POST['test_company'] ?? 0)));
+        // агент раз в 2 минуты: досылка в 1С и письма «Вам ответили»
+        GmChat::installAgent();
         $notice = 'Настройки сохранены.';
     }
     if ($do === 'token') {
@@ -45,6 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_bitrix_sessid()) {
     }
     if ($do === 'close' && $id > 0) {
         GmChat::close($id, 'manager');
+        LocalRedirect($self . '?id=' . $id . '&lang=' . LANGUAGE_ID);
+    }
+    if ($do === 'status' && $id > 0) {
+        GmChat::status($id, (string)($_POST['status'] ?? ''), 'manager');
         LocalRedirect($self . '?id=' . $id . '&lang=' . LANGUAGE_ID);
     }
     if ($do === 'flush') {
@@ -91,6 +97,10 @@ $c = \Bitrix\Main\Application::getConnection();
         <label style="display:block"><input type="radio" name="live" value="<?= $k ?>"<?= $live === $k ? ' checked' : '' ?>> <?= $h($v) ?></label>
       <?php endforeach; ?></td></tr>
     <tr><th>Передавать сообщения в 1С</th><td><label><input type="checkbox" name="send1c" value="Y"<?= GmChat::opt('send1c', 'N') === 'Y' ? ' checked' : '' ?>> да — <code>POST …/gm_cabinet/v1/chat/messages</code> (сервис «Кабинет», та же учётка, что у облачной 1С)</label></td></tr>
+    <tr><th>Заявки с веб-форм</th><td><label><input type="checkbox" name="requests" value="Y"<?= GmChat::opt('requests', 'Y') === 'Y' ? ' checked' : '' ?>> записывать сюда и передавать в 1С (форма главной, «Заказать звонок», формы Аспро, заявки из окна помощника); веб-форма и её письмо — как раньше</label></td></tr>
+    <tr><th>Письмо клиенту «Вам ответили»</th><td><label><input type="checkbox" name="mail_client" value="Y"<?= GmChat::opt('mail_client', 'Y') === 'Y' ? ' checked' : '' ?>> если ответ менеджера не прочитан 15 минут (на e-mail учётной записи или указанный в чате)</label></td></tr>
+    <tr><th>Проверка обращений</th><td>Администратору без своей компании показывать обращения компании №
+      <select name="test_company"><option value="0">— нет —</option><?php $cr = $c->query('SELECT ID, UF_NAME FROM b_gm_company ORDER BY UF_NAME'); while ($co = $cr->fetch()): ?><option value="<?= (int)$co['ID'] ?>"<?= (int)GmChat::opt('test_company', '0') === (int)$co['ID'] ? ' selected' : '' ?>><?= $h($co['UF_NAME']) ?></option><?php endwhile; ?></select></td></tr>
     <tr><th>Письмо о новом чате</th><td><input type="email" name="notify" value="<?= $h(GmChat::opt('notify', '')) ?>" size="40" placeholder="например, sale@gomark.ru"> <span style="color:#6f6f6f">пусто — не отправлять</span></td></tr>
     <tr><th>Токен для ответов из 1С</th><td><?= GmChat::opt('in_hash') !== '' ? 'задан' : '<b>не задан</b> — 1С не сможет присылать ответы' ?></td></tr>
   </table>
@@ -101,7 +111,7 @@ $c = \Bitrix\Main\Application::getConnection();
 
   <h3>Диалоги</h3>
   <table>
-    <tr><th>№</th><th>Обновлён</th><th>Посетитель</th><th>Страница</th><th>Сообщений</th><th>Последнее</th><th>Статус</th></tr>
+    <tr><th>№</th><th>Вид</th><th>Обновлён</th><th>Кто</th><th>Тема / страница</th><th>Сообщений</th><th>Последнее</th><th>Статус</th></tr>
     <?php
     $res = $c->query('SELECT d.*, (SELECT COUNT(*) FROM ' . GmChat::T_M . " m WHERE m.DIALOG_ID = d.ID AND m.DIR <> 'sys') CNT,
         (SELECT TEXT FROM " . GmChat::T_M . " m2 WHERE m2.DIALOG_ID = d.ID AND m2.DIR <> 'sys' ORDER BY m2.ID DESC LIMIT 1) LASTTEXT,
@@ -112,14 +122,15 @@ $c = \Bitrix\Main\Application::getConnection();
     while ($r = $res->fetch()): $any = true; ?>
       <tr>
         <td><a href="<?= $h($self . '?id=' . $r['ID'] . '&lang=' . LANGUAGE_ID) ?>"><?= (int)$r['ID'] ?></a></td>
+        <td><?= ['chat' => 'Чат', 'ticket' => 'Обращение', 'request' => 'Заявка'][$r['KIND']] ?? $h($r['KIND']) ?></td>
         <td><?= $h($r['UPDATED']) ?></td>
-        <td><?= $h($r['NAME']) ?><br><?= $h($r['CONTACT']) ?></td>
-        <td><?= $h($r['PAGE']) ?></td>
+        <td><?= $h($r['NAME']) ?><br><?= $h($r['CONTACT']) ?><?= (int)$r['COMPANY_ID'] ? '<br>компания №' . (int)$r['COMPANY_ID'] : '' ?></td>
+        <td><?= $h($r['TITLE']) ?><?= $r['CTX_TITLE'] !== '' ? '<br>' . $h($r['CTX_TITLE']) : '' ?><br><span style="color:#6f6f6f"><?= $h($r['PAGE']) ?></span></td>
         <td><?= (int)$r['CNT'] ?><?= (int)$r['UNSENT'] && GmChat::opt('send1c') === 'Y' ? '<br><span class="err">не в 1С: ' . (int)$r['UNSENT'] . '</span>' : '' ?></td>
         <td><?= $r['LASTDIR'] === 'in' ? '<b>Ждёт ответа:</b> ' : '' ?><?= $h(mb_substr((string)$r['LASTTEXT'], 0, 120)) ?></td>
-        <td><?= $r['STATUS'] === 'open' ? 'открыт' : 'завершён' ?></td>
+        <td><?= $h(GmChat::LABELS[$r['STATUS']] ?? $r['STATUS']) ?></td>
       </tr>
-    <?php endwhile; if (!$any): ?><tr><td colspan="7">Пока нет диалогов.</td></tr><?php endif; ?>
+    <?php endwhile; if (!$any): ?><tr><td colspan="8">Пока нет диалогов.</td></tr><?php endif; ?>
   </table>
 <?php else:
   $d = GmChat::byId($id);
@@ -128,7 +139,8 @@ $c = \Bitrix\Main\Application::getConnection();
   <table>
     <tr><th style="width:200px">Посетитель</th><td><?= $h($d['NAME']) ?>, <?= $h($d['CONTACT']) ?><?= (int)$d['USER_ID'] ? ' · пользователь сайта №' . (int)$d['USER_ID'] : '' ?></td></tr>
     <tr><th>Начат</th><td><?= $h($d['CREATED']) ?> на странице <?= $h($d['PAGE']) ?></td></tr>
-    <tr><th>Статус</th><td><?= $d['STATUS'] === 'open' ? 'открыт' : 'завершён' ?><?= $d['ONEC_ID'] !== '' ? ' · в 1С: ' . $h($d['ONEC_ID']) : '' ?><?= $d['LAST_SEEN'] ? ' · посетитель был на связи ' . $h($d['LAST_SEEN']) : '' ?></td></tr>
+    <tr><th>Вид, тема</th><td><?= ['chat' => 'Чат', 'ticket' => 'Обращение', 'request' => 'Заявка с формы'][$d['KIND']] ?? $h($d['KIND']) ?><?= $d['TITLE'] !== '' ? ': ' . $h($d['TITLE']) : '' ?><?= $d['CTX_TITLE'] !== '' ? ' · ' . $h($d['CTX_TITLE']) : '' ?><?= (int)$d['COMPANY_ID'] ? ' · компания №' . (int)$d['COMPANY_ID'] : '' ?><?= (int)$d['FORM_RESULT'] ? ' · результат веб-формы №' . (int)$d['FORM_RESULT'] : '' ?></td></tr>
+    <tr><th>Статус</th><td><?= $h(GmChat::LABELS[$d['STATUS']] ?? $d['STATUS']) ?><?= $d['ONEC_ID'] !== '' ? ' · в 1С: ' . $h($d['ONEC_ID']) : '' ?><?= $d['LAST_SEEN'] ? ' · посетитель был на связи ' . $h($d['LAST_SEEN']) : '' ?></td></tr>
     <?php if (trim((string)$d['HISTORY']) !== ''): ?><tr><th>Переписка с помощником до чата</th><td style="white-space:pre-wrap"><?= $h($d['HISTORY']) ?></td></tr><?php endif; ?>
   </table>
   <h3>Переписка</h3>
@@ -143,8 +155,12 @@ $c = \Bitrix\Main\Application::getConnection();
     <textarea name="text" placeholder="Ответ посетителю — появится у него в окне чата"></textarea><br>
     <input type="submit" class="adm-btn-save" value="Ответить">
   </form>
-  <?php if ($d['STATUS'] === 'open'): ?>
-  <form method="post" style="margin-top:8px"><?= bitrix_sessid_post() ?><input type="hidden" name="do" value="close"><input type="submit" value="Завершить диалог"></form>
+  <?php if ($d['KIND'] === 'ticket'): ?>
+  <form method="post" style="margin-top:8px"><?= bitrix_sessid_post() ?><input type="hidden" name="do" value="status">Статус обращения:
+    <select name="status"><?php foreach (GmChat::TICKET_ST as $st): ?><option value="<?= $st ?>"<?= $d['STATUS'] === $st ? ' selected' : '' ?>><?= $h(GmChat::LABELS[$st]) ?></option><?php endforeach; ?></select>
+    <input type="submit" value="Сохранить"></form>
+  <?php elseif (in_array($d['STATUS'], ['open', 'new'], true)): ?>
+  <form method="post" style="margin-top:8px"><?= bitrix_sessid_post() ?><input type="hidden" name="do" value="close"><input type="submit" value="<?= $d['KIND'] === 'request' ? 'Отметить обработанной' : 'Завершить чат' ?>"></form>
   <?php endif; ?>
 <?php endif; endif; ?>
 </div>
