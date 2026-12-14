@@ -1,0 +1,11 @@
+# GoMark 14.12.2026 — приём запросов от 1С (/api/1c/…): передать заголовок Authorization в PHP,
+# адрес без «/» на конце — без перенаправления (POST не теряется).
+<IfModule mod_setenvif.c>
+    SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    RewriteRule ^v1/chat-message/?$ v1/chat-message/index.php [L]
+</IfModule>
+Options -Indexes
