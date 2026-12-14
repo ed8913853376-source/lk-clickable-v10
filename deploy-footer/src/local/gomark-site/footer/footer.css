@@ -1,0 +1,32 @@
+/* GoMark 14.12.2026 — футер сайта (вместо стандартного футера Аспро, он скрыт). */
+#footer.footer{display:none!important}
+.gmf{background:#161616;color:#C6C6C6;font-family:"G4 Plex","IBM Plex Sans",-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;margin-top:8px}
+.gmf *{box-sizing:border-box;font-family:inherit}
+.gmf a{color:#C6C6C6;text-decoration:none;transition:color .15s}
+.gmf a:hover{color:#fff}
+.gmf__in{padding:clamp(40px,5vw,64px) clamp(16px,2.3vw,32px) 24px;max-width:1920px;margin:0 auto}
+.gmf__top{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:32px;padding-bottom:40px}
+.gmf__logo{display:inline-block;color:#fff!important;font-size:28px;font-weight:600;letter-spacing:-.3px;margin-bottom:16px}
+.gmf__about{margin:0 0 16px;font-size:15px;line-height:1.55;max-width:360px}
+.gmf__partners{margin:0;font-size:14px;color:#8D8D8D}
+.gmf__h{margin:0 0 16px!important;font-size:14px!important;font-weight:500!important;color:#fff!important;line-height:1.3!important}
+.gmf__col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gmf__col li{padding:0;margin:0;font-size:15px;line-height:1.4}
+.gmf__col li::before{content:none!important;display:none!important}
+.gmf__contacts{display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.4}
+.gmf__phone{color:#fff!important;font-size:20px;font-weight:500}
+.gmf__muted{color:#8D8D8D;font-size:14px;margin-top:-6px}
+.gmf__btn{margin-top:8px;align-self:flex-start;height:44px;padding:0 18px;border:0;border-radius:12px;background:#005BFF;color:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:background-color .15s}
+.gmf__btn:hover{background:#0047CC}
+.gmf__bottom{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding-top:24px;box-shadow:inset 0 1px 0 #393939;font-size:13px;color:#8D8D8D}
+.gmf__legal{display:flex;flex-wrap:wrap;gap:8px 24px}
+.gmf__bottom a{color:#8D8D8D}
+.gmf__dev{margin-left:auto}
+@media (max-width:1056px){.gmf__top{grid-template-columns:repeat(2,minmax(0,1fr))}.gmf__brand{grid-column:1/-1}}
+@media (max-width:600px){
+  .gmf__top{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
+  .gmf__contacts{grid-column:1/-1}
+  .gmf__dev{margin-left:0}
+  body.bottom-icons-panel_y .gmf{padding-bottom:64px}
+}
+@media print{.gmf{display:none}}
