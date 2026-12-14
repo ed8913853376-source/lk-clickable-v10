@@ -9,3 +9,5 @@
     RewriteRule ^v1/chat-message/?$ v1/chat-message/index.php [L]
 </IfModule>
 Options -Indexes
+# не добавлять «/» перенаправлением: адрес без «/» обрабатывает правило выше
+DirectorySlash Off
