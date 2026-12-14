@@ -413,7 +413,7 @@ final class GmServices
 
 
     /* ---------- наглядные примеры: «Сайты и боты» (14.12) ----------
-       Макеты нарисованы разметкой (не картинки), данные вымышленные — компания «Пример». Тексты — черновик Claude. */
+       Фото: снимки Figma AI + настоящий интерфейс на экране (если файла нет — макет разметкой), данные вымышленные — компания «Пример». Тексты — черновик Claude. */
     private const DEMO = [
         'sayt-na-bitrix' => ['kind' => 'site', 'short' => 'Заявки и заказы с сайта сразу у менеджера в 1С', 'shop' => true,
             'flow' => [['Посетитель оставляет заявку', 'Форма, звонок или чат — с любой страницы сайта.'],
@@ -465,11 +465,16 @@ final class GmServices
             }
             return $o . '</div><div class="gmd-toast"><i></i>Цены и остатки из 1С · 5 мин назад</div></div></div>';
         }
-        if ($kind === 'bot' || $kind === 'app') {
-            $alt = $kind === 'bot' ? 'Telegram-бот компании «Пример» на экране телефона: статус заказа и доставка' : 'Mini App компании «Пример» в Telegram на экране телефона: каталог и заказ';
-            $f = '/local/gomark-services/img/phone-' . $kind . '.jpg';
+        $photo = [
+            'site' => ['laptop-site.jpg', 1024, 'Сайт компании «Пример» на экране ноутбука: форма заявки, заявка передана в 1С'],
+            'shop' => ['laptop-shop.jpg', 1024, 'Интернет-магазин компании «Пример» на экране ноутбука: каталог с ценами и остатками из 1С'],
+            'bot' => ['phone-bot.jpg', 1280, 'Telegram-бот компании «Пример» на экране телефона: статус заказа и доставка'],
+            'app' => ['phone-app.jpg', 1280, 'Mini App компании «Пример» в Telegram на экране телефона: каталог и заказ'],
+        ][$kind] ?? null;
+        if ($photo) {
+            $f = '/local/gomark-services/img/' . $photo[0];
             if (is_file($_SERVER['DOCUMENT_ROOT'] . $f)) {
-                return '<img class="gmd-photo" src="' . $f . '?v=' . filemtime($_SERVER['DOCUMENT_ROOT'] . $f) . '" alt="' . self::h($alt) . '" width="1024" height="1280" loading="lazy" decoding="async">';
+                return '<img class="gmd-photo' . ($photo[1] === 1024 ? ' gmd-photo--sq' : '') . '" src="' . $f . '?v=' . filemtime($_SERVER['DOCUMENT_ROOT'] . $f) . '" alt="' . self::h($photo[2]) . '" width="1024" height="' . $photo[1] . '" loading="lazy" decoding="async">';
             }
         }
         if ($kind === 'bot') {

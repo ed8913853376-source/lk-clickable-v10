@@ -306,6 +306,7 @@ body:has(.gms) .header__inner{border-bottom:0!important}
   .gmd-item .gmd-prod:nth-child(n+3){display:none}
   .gmd-how{padding:24px 0 0}
   .gmd-stage--big:has(.gmd-photo){aspect-ratio:4/5}
+  .gmd-stage--big:has(.gmd-photo--sq){aspect-ratio:1/1}
   .gmj-hd{display:none}
   .gmj-list li{grid-template-columns:minmax(0,1fr);gap:0}
   .gmj-t{padding:16px 16px 8px}
