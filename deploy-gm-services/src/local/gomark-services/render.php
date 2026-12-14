@@ -148,17 +148,24 @@ final class GmServices
         return '<img src="' . self::BASE . '/img/' . $file . '" alt="" loading="lazy" decoding="async" style="object-position:' . $pos . '">';
     }
 
-    /** Кнопка, открывающая штатную форму Аспро. */
+    /** Тема заявки для кнопок без конкретной услуги (на странице направления — название направления). */
+    private static string $fbTopic = 'Услуги GoMark';
+
+    /**
+     * Кнопка заявки — та же форма, что на главной («Обсудим вашу задачу»): окно #gm-feedback-dialog,
+     * скрипт /local/gomark-home/js/feedback.js, заявка в штатную веб-форму «Задать вопрос» (aspro_premier_question_s1).
+     * Окно на страницы вне главной добавляет /local/gomark-site/feedback/feedback.js (подключается в футере).
+     */
     private static function formBtn(string $label, string $cls, int $formId = self::FORM_QUESTION, string $service = ''): string
     {
-        $attr = ' data-event="jqm" data-param-id="' . $formId . '"';
         if ($formId === self::FORM_ORDER) {
-            $v = self::h($service);
-            $attr .= ' data-name="order_product" data-autoload-product="' . $v . '" data-autoload-service="' . $v . '" data-autoload-project="' . $v . '" data-autoload-news="' . $v . '" data-autoload-sale="' . $v . '"';
+            $topic = 'Заказ услуги: ' . $service;
         } else {
-            $attr .= ' data-name="question"' . ($service !== '' ? ' data-autoload-need_product="' . self::h($service) . '"' : '');
+            $topic = $service !== '' ? 'Вопрос по услуге: ' . $service : self::$fbTopic;
         }
-        return '<button type="button" class="' . $cls . '"' . $attr . '>' . self::h($label) . '</button>';
+        return '<button type="button" class="' . $cls . '" aria-haspopup="dialog" aria-controls="gm-feedback-dialog"'
+            . ' data-feedback-topic="' . self::h($topic) . '" data-feedback-banner="services" data-feedback-button="' . self::h($label) . '">'
+            . self::h($label) . '</button>';
     }
 
     private static function phoneBtn(string $cls): string
@@ -309,6 +316,7 @@ final class GmServices
         foreach ($items as $e) {
             if ($e['price'] !== '') { $min = $e['price']; break; }
         }
+        self::$fbTopic = 'Услуги: ' . $s['name'];
         $o = '<div class="gms">' . self::subnav($s['id']);
         $o .= '<section class="gms-split gms-hero gms-hero--img"><div class="gms-hero__t px">'
             . self::crumbs([['Главная', '/'], ['Услуги', self::$base], [$s['name'], null]])

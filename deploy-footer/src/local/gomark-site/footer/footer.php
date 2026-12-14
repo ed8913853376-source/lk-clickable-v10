@@ -6,6 +6,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
  * GoMark — футер сайта (14.12.2026), по образцу ibm.com: тёмный, колонки ссылок, контакты.
  * Ссылки — только на рабочие страницы. Поменять ссылки — массив $gmfCols.
  */
+/* Форма заявки — та же, что на главной (14.12): окно «Обсудим вашу задачу», /local/gomark-site/feedback/. */
+$gmfFbDir = $_SERVER['DOCUMENT_ROOT'] . '/local/gomark-site/feedback/';
+$gmfFbHome = $_SERVER['DOCUMENT_ROOT'] . '/local/gomark-home/js/feedback.js';
+$gmfFb = is_file($gmfFbDir . 'feedback.js') && is_file($gmfFbDir . 'feedback.css') && is_file($gmfFbHome);
 $gmfCols = [
     'Разделы' => [
         ['Магазин', '/shop/'],
@@ -54,7 +58,11 @@ $gmfYear = date('Y');
         <span class="gmf__muted">Пн–Пт, 9:00–18:00 (Томск)</span>
         <a href="mailto:info@gomark.ru">info@gomark.ru</a>
         <a href="https://t.me/GomarkinfoBot" target="_blank" rel="noopener">Telegram: @GomarkinfoBot</a>
+        <?php if ($gmfFb): ?>
+        <button type="button" class="gmf__btn" aria-haspopup="dialog" aria-controls="gm-feedback-dialog" data-feedback-topic="Обратный звонок" data-feedback-banner="footer" data-feedback-button="Заказать звонок">Заказать звонок</button>
+        <?php else: ?>
         <button type="button" class="gmf__btn" data-event="jqm" data-param-id="5" data-name="callback">Заказать звонок</button>
+        <?php endif; ?>
       </div>
     </div>
     <div class="gmf__bottom">
@@ -68,3 +76,7 @@ $gmfYear = date('Y');
     </div>
   </div>
 </footer>
+<?php if ($gmfFb): ?>
+<link rel="stylesheet" href="/local/gomark-site/feedback/feedback.css?v=<?= filemtime($gmfFbDir . 'feedback.css') ?>">
+<script src="/local/gomark-site/feedback/feedback.js?v=<?= filemtime($gmfFbDir . 'feedback.js') ?>" data-home-v="<?= filemtime($gmfFbHome) ?>" defer></script>
+<?php endif; ?>
