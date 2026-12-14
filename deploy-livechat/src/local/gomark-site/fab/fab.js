@@ -735,7 +735,7 @@
     }, true);
     // раздел «Обращения»: вместо демо-формы — настоящие обращения
     function fixSupport() {
-      var f = d.getElementById('support-form');
+      var f = d.getElementById('support-form') || d.getElementById('xp-help');
       if (!f) return;
       var card = f.closest('.support-card') || f.parentNode;
       if (!card || card.getAttribute('data-gm') === '1') return;
