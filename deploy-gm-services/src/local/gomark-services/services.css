@@ -186,6 +186,8 @@ body:has(.gms) .header__inner{border-bottom:0!important}
 .gmd-cap > span:not(.gms-link){font-size:15px;line-height:1.45;color:#C6C6C6}
 .gmd-stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:9px;line-height:1.35;height:clamp(360px,28vw,420px);padding:20px;background:#393939}
 .gmd-item .gmd-phone{height:35em}
+.gmd-item .gmd-prod em{display:none}
+.gmd-item .gmd-prods{margin-bottom:3em}
 .gmd-stage--site,.gmd-stage--shop{background:linear-gradient(160deg,#4589FF 0%,#0F62FE 100%)}
 .gmd-stage--bot,.gmd-stage--app{background:linear-gradient(160deg,#A56EFF 0%,#6929C4 100%)}
 /* схема обмена с 1С */
@@ -280,8 +282,8 @@ body:has(.gms) .header__inner{border-bottom:0!important}
   .gmd-head{grid-template-columns:minmax(0,1fr)}
   .gmd-flow__a{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .gmd-flow__m{flex-direction:column;gap:40px;padding:36px 8px}
-  .gmd-stage{height:300px}
-  .gmd-stage--big{min-height:0;font-size:9px;padding:24px 16px}
+  .gmd-stage{height:360px}
+  .gmd-stage--big{height:auto;min-height:0;font-size:9px;padding:24px 16px}
   .gmd-prods{grid-template-columns:repeat(2,minmax(0,1fr))}
   .gmd-how{padding:24px 0 0}
 }
