@@ -33,6 +33,8 @@ function gmb_transform(string $path, string $src): array
         foreach (token_get_all($src) as $tk) {
             if (!is_array($tk)) { $out .= $tk; continue; }
             [$id, $tx] = $tk;
+            // служебные записи в журнал ('GoMark pay: …') и User-Agent посетители не видят — не трогаем
+            if ($id !== T_INLINE_HTML && (preg_match('~^[\'"]GoMark [a-z]~', $tx) || strpos($tx, 'Mozilla/') !== false)) { $out .= $tx; continue; }
             if ($id === T_CONSTANT_ENCAPSED_STRING || $id === T_ENCAPSED_AND_WHITESPACE || $id === T_INLINE_HTML) {
                 $tx = gmb_code($tx, $n);
             }
