@@ -312,7 +312,7 @@ final class GmServices
         $o .= '<section class="gms-list" id="gms-list"><h2 class="gms-h2 px">Услуги направления</h2><div class="gms-g2">';
         foreach ($items as $e) {
             [$incl] = self::parseDetail($e['detail']);
-            $tags = array_slice($incl, 0, 3);
+            $tags = array_slice(array_values(array_filter($incl, static fn($t) => mb_strlen($t) <= 30)), 0, 3);
             $o .= '<a class="gms-card gms-card--big" href="' . $e['url'] . '">' . self::icon($e['code'], 48)
                 . '<span class="gms-card__t">' . self::h($e['name']) . '</span><span class="gms-card__x">' . self::h($e['text']) . '</span>';
             if ($tags) {
