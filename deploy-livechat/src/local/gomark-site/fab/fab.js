@@ -369,8 +369,9 @@
   function poll() {
     if (!lv || !lv.t || polling) return schedulePoll();
     polling = true;
-    var restore = !lv.a && !state.msgs.some(function (x) { return x.who === 'mgr' || x.sid; });
-    fetch(LIVE_URL + '?act=poll&token=' + encodeURIComponent(lv.t) + '&after=' + (lv.a || 0), {credentials: 'same-origin'})
+    // новый визит (переписка этой вкладки пуста) — загрузить весь диалог с начала
+    var restore = !state.msgs.length;
+    fetch(LIVE_URL + '?act=poll&token=' + encodeURIComponent(lv.t) + '&after=' + (restore ? 0 : (lv.a || 0)), {credentials: 'same-origin'})
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
         polling = false;
@@ -384,7 +385,10 @@
           else if (x.dir === 'in' && restore) state.msgs.push({who: 'me', ts: x.ts, text: x.text, sid: x.id});
         });
         lset(lv);
-        if (restore && (j.msgs || []).length && j.status === 'open') { state.live = true; setTitle(); }
+        if (restore && (j.msgs || []).length) {
+          state.msgs.unshift({who: 'sys', ts: Date.now(), text: 'Ваша переписка с менеджером ' + NAME + '.'});
+          if (j.status === 'open') { state.live = true; setTitle(); }
+        }
         if (j.status === 'closed' && state.live) { state.live = false; setTitle(); state.msgs.push({who: 'sys', ts: Date.now(), text: 'Чат завершён. Если остались вопросы — напишите снова, менеджер ответит.'}); }
         if ((j.msgs || []).length) { save(); if (logEl) renderAll(); }
         if (fresh && !restore && !root.classList.contains('is-open')) { unread += fresh; badge(); }
