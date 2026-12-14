@@ -333,7 +333,7 @@
     var tt = root.querySelector('.gmc-tt'), av = root.querySelector('.gmc-title .gmc-ava');
     if (tt) tt.textContent = state.live ? 'Менеджер ' + NAME : 'Помощник ' + NAME;
     if (av) av.innerHTML = state.live ? I.person : I.spark;
-    root.querySelectorAll('textarea[data-in]').forEach(function (t) { t.placeholder = state.live ? 'Сообщение менеджеру' : 'Здравствуйте! Чем помочь?'; });
+    root.querySelectorAll('textarea[data-in]').forEach(function (t) { t.placeholder = view === 'ticket' ? 'Ответ по обращению' : (state.live ? 'Сообщение менеджеру' : 'Здравствуйте! Чем помочь?'); });
   }
 
   /* перейти к менеджеру: диалог уже есть — сразу в чат, нет — форма контакта */
@@ -434,6 +434,7 @@
   function setTabs() {
     var t = root.querySelector('.gmc-tabs'); if (!t) return;
     t.hidden = !(ME.auth && LIVE.live);
+    setTitle();
     t.querySelectorAll('[data-tab]').forEach(function (b) { var on = b.getAttribute('data-tab') === (view === 'main' ? 'main' : 'tickets'); b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     root.setAttribute('data-view', view);
   }
@@ -740,7 +741,7 @@
       var card = f.closest('.support-card') || f.parentNode;
       if (!card || card.getAttribute('data-gm') === '1') return;
       card.setAttribute('data-gm', '1');
-      card.innerHTML = '<div class="gm-tk-head"><div><h2>Обращения</h2><p class="muted">Вопросы менеджеру GoMark. Ответ придёт в окно чата и на почту.</p></div>'
+      card.innerHTML = '<div class="gm-tk-head"><p class="muted" style="margin:0;max-width:520px">Вопросы менеджеру GoMark по заказам, услугам и документам. Ответ придёт в окно чата, а если вы не на сайте — на почту.</p>'
         + '<button type="button" class="gm-tk-new">Новое обращение</button></div><div class="gm-tk-list"><p class="muted">Загрузка…</p></div>';
       card.querySelector('.gm-tk-new').addEventListener('click', function () { if (ME.auth && LIVE.live) { open(); show('new'); } else toManager(''); });
       var box = card.querySelector('.gm-tk-list');
