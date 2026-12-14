@@ -1,0 +1,1 @@
+logo-light.png (170x32) — светлый вариант логотипа магазина (/upload/CPremier/201/jpr01erjew0frbr9nl25r29yr7uzybnd.png): чёрные пиксели «Mark» заменены белыми, синие «GO» без изменений. Лежит только на сервере: /local/gomark-site/footer/logo-light.png

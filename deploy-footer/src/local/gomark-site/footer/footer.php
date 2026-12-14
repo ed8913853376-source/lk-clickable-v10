@@ -34,7 +34,7 @@ $gmfYear = date('Y');
   <div class="gmf__in">
     <div class="gmf__top">
       <div class="gmf__brand">
-        <a class="gmf__logo" href="/" aria-label="GoMark — на главную">GoMark</a>
+        <a class="gmf__logo" href="/" aria-label="GoMark — на главную"><img src="/local/gomark-site/footer/logo-light.png?v=20261214" width="170" height="32" alt="GoMark"></a>
         <p class="gmf__about">IT для бизнеса: онлайн-кассы, 1С, облако, сайты и автоматизация. Работаем удалённо с компаниями из любого города.</p>
         <p class="gmf__partners">Официальный партнёр АТОЛ · Франчайзи 1С</p>
       </div>

@@ -31,3 +31,5 @@
   body.bottom-icons-panel_y .gmf{padding-bottom:64px}
 }
 @media print{.gmf{display:none}}
+
+.gmf__logo{line-height:0}.gmf__logo img{display:block;width:170px;height:32px;max-width:100%}
