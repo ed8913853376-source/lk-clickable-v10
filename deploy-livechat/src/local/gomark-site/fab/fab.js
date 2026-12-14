@@ -688,17 +688,39 @@
     }
   }
 
-  /* личный кабинет: старый чат из макета убираем, его кнопки ведут в этот чат */
+  /* личный кабинет: старый чат из макета убираем, его кнопки ведут в этот чат.
+     Кабинет открыт в рамке /personal/cabinet.php (#gm-cab-frame) — перехват ставится и в неё, при каждой её загрузке. */
   function cabinet() {
     if (!/^\/personal\//.test(location.pathname)) return;
-    var st = document.createElement('style');
-    st.textContent = '#full-chat-host,.fc-launcher,.fc-overlay{display:none!important}body.fc-enabled .demo-footer{padding-bottom:0}';
-    document.head.appendChild(st);
+    hookDoc(window, document);
+    var fr = document.getElementById('gm-cab-frame');
+    if (fr) {
+      var h = function () { try { hookDoc(fr.contentWindow, fr.contentDocument); } catch (e) {} };
+      fr.addEventListener('load', h);
+      h();
+    }
+  }
+  function hookDoc(w, d) {
+    if (!w || !d || !d.body || d.__gmChatHooked) return;
+    d.__gmChatHooked = true;
+    var st = d.createElement('style');
+    st.textContent = '#full-chat-host,.fc-launcher,.fc-overlay{display:none!important}body.fc-enabled .demo-footer{padding-bottom:0}'
+      + '.gm-tk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:12px}'
+      + '.gm-tk-new{height:48px;padding:0 20px;border:0;border-radius:4px;background:#0F62FE;color:#fff;font:inherit;font-size:16px;cursor:pointer}.gm-tk-new:hover{background:#0353E9}'
+      + '.gm-tk-list{display:flex;flex-direction:column;gap:8px}'
+      + '.gm-tk-list .gmc-tk{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;border:1px solid #E0E0E0;border-radius:8px;background:#fff;padding:12px 16px;font:inherit;cursor:pointer;color:inherit}'
+      + '.gm-tk-list .gmc-tk:hover{background:#F4F4F4}.gm-tk-list .gmc-tk.is-unread{border-left:3px solid #0F62FE}'
+      + '.gm-tk-list .gmc-tk__top{display:flex;gap:8px;align-items:center;font-size:13px;color:#525252}.gm-tk-list .gmc-tk__d{margin-left:auto}'
+      + '.gm-tk-list .gmc-tk__t{font-size:16px;font-weight:600}.gm-tk-list .gmc-tk__c{font-size:13px;color:#0F62FE}.gm-tk-list .gmc-tk__l{font-size:14px;color:#525252}'
+      + '.gm-tk-list .gmc-st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#E0E0E0}'
+      + '.gm-tk-list .gmc-st.is-new{background:#D0E2FF;color:#002D9C}.gm-tk-list .gmc-st.is-work{background:#E8DAFF;color:#491D8B}'
+      + '.gm-tk-list .gmc-st.is-wait{background:#FCF4D6;color:#8E6A00}.gm-tk-list .gmc-st.is-done{background:#DEFBE6;color:#0E6027}';
+    (d.head || d.body).appendChild(st);
     var api = Object.freeze({open: function () { toManager(''); }, close: function () { setMode(''); }, reset: function () {}});
-    try { window.GoMarkChat = api; } catch (e) {}
-    setTimeout(function () { try { window.GoMarkChat = api; } catch (e) {} }, 1500);
+    try { w.GoMarkChat = api; } catch (e) {}
+    setTimeout(function () { try { w.GoMarkChat = api; } catch (e) {} }, 1500);
     // кнопки кабинета, которые открывали демо-чат
-    window.addEventListener('click', function (e) {
+    w.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-action]');
       if (!b || root.contains(b)) return;
       var a = b.getAttribute('data-action');
@@ -706,14 +728,14 @@
         e.preventDefault(); e.stopPropagation();
         var id = b.getAttribute('data-id') || '';
         ticketFor({type: 'order', id: id, title: 'Заказ №' + id});
-      } else if (['help', 'client-help', 'account-help', 'wb-client-help', 'so-help', 'remote-chat'].indexOf(a) !== -1) {
+      } else if (['help', 'client-help', 'account-help', 'wb-client-help', 'so-help'].indexOf(a) !== -1) {
         e.preventDefault(); e.stopPropagation();
         if (ME.auth && LIVE.live) { open(); show('tickets'); } else toManager('');
       }
     }, true);
     // раздел «Обращения»: вместо демо-формы — настоящие обращения
     function fixSupport() {
-      var f = document.getElementById('support-form');
+      var f = d.getElementById('support-form');
       if (!f) return;
       var card = f.closest('.support-card') || f.parentNode;
       if (!card || card.getAttribute('data-gm') === '1') return;
@@ -729,7 +751,7 @@
       });
     }
     fixSupport();
-    new MutationObserver(function () { fixSupport(); }).observe(document.body, {childList: true, subtree: true});
+    new w.MutationObserver(function () { fixSupport(); }).observe(d.body, {childList: true, subtree: true});
   }
 
   window.gmChat = {
