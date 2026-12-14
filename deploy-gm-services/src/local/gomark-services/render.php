@@ -447,14 +447,14 @@ final class GmServices
     {
         $photo = [
             'site' => ['laptop-site.jpg', 1024, 'Сайт компании «Пример» на экране ноутбука: форма заявки, заявка передана в 1С'],
-            'shop' => ['laptop-shop.jpg', 1024, 'Интернет-магазин компании «Пример» на экране ноутбука: каталог с ценами и остатками из 1С'],
+            'shop' => ['laptop-shop.jpg', 1024, 'Интернет-магазин компании «Пример» на экране ноутбука: каталог с ценами и остатками из 1С', '90% 40%'],
             'bot' => ['phone-bot.jpg', 1280, 'Telegram-бот компании «Пример» на экране телефона: статус заказа и доставка'],
             'app' => ['phone-app.jpg', 1280, 'Mini App компании «Пример» в Telegram на экране телефона: каталог и заказ'],
         ][$kind] ?? null;
         if ($photo) {
             $f = '/local/gomark-services/img/' . $photo[0];
             if (is_file($_SERVER['DOCUMENT_ROOT'] . $f)) {
-                return '<img class="gmd-photo' . ($photo[1] === 1024 ? ' gmd-photo--sq' : '') . '" src="' . $f . '?v=' . filemtime($_SERVER['DOCUMENT_ROOT'] . $f) . '" alt="' . self::h($photo[2]) . '" width="1024" height="' . $photo[1] . '" loading="lazy" decoding="async">';
+                return '<img class="gmd-photo' . ($photo[1] === 1024 ? ' gmd-photo--sq' : '') . '" src="' . $f . '?v=' . filemtime($_SERVER['DOCUMENT_ROOT'] . $f) . '"' . (isset($photo[3]) ? ' style="object-position:' . $photo[3] . '"' : '') . ' alt="' . self::h($photo[2]) . '" width="1024" height="' . $photo[1] . '" loading="lazy" decoding="async">';
             }
         }
         $bar = function (string $host) { return '<div class="gmd-bar"><i></i><i></i><i></i><span>' . $host . '</span></div>'; };
