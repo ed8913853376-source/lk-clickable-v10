@@ -445,6 +445,18 @@ final class GmServices
     /** Макет: site | shop | bot | app. Только разметка, вымышленные данные. */
     private static function mock(string $kind): string
     {
+        $photo = [
+            'site' => ['laptop-site.jpg', 1024, 'Сайт компании «Пример» на экране ноутбука: форма заявки, заявка передана в 1С'],
+            'shop' => ['laptop-shop.jpg', 1024, 'Интернет-магазин компании «Пример» на экране ноутбука: каталог с ценами и остатками из 1С'],
+            'bot' => ['phone-bot.jpg', 1280, 'Telegram-бот компании «Пример» на экране телефона: статус заказа и доставка'],
+            'app' => ['phone-app.jpg', 1280, 'Mini App компании «Пример» в Telegram на экране телефона: каталог и заказ'],
+        ][$kind] ?? null;
+        if ($photo) {
+            $f = '/local/gomark-services/img/' . $photo[0];
+            if (is_file($_SERVER['DOCUMENT_ROOT'] . $f)) {
+                return '<img class="gmd-photo' . ($photo[1] === 1024 ? ' gmd-photo--sq' : '') . '" src="' . $f . '?v=' . filemtime($_SERVER['DOCUMENT_ROOT'] . $f) . '" alt="' . self::h($photo[2]) . '" width="1024" height="' . $photo[1] . '" loading="lazy" decoding="async">';
+            }
+        }
         $bar = function (string $host) { return '<div class="gmd-bar"><i></i><i></i><i></i><span>' . $host . '</span></div>'; };
         if ($kind === 'site') {
             return '<div class="gmd-browser" aria-hidden="true">' . $bar('primer-servis.ru') . '<div class="gmd-scr gmd-site">'
@@ -464,18 +476,6 @@ final class GmServices
                     . '<span class="' . ($q ? 'gmd-in' : 'gmd-out') . '">' . ($q ? 'В наличии: ' . $q . ' шт' : 'Под заказ') . '</span><em>В корзину</em></div>';
             }
             return $o . '</div><div class="gmd-toast"><i></i>Цены и остатки из 1С · 5 мин назад</div></div></div>';
-        }
-        $photo = [
-            'site' => ['laptop-site.jpg', 1024, 'Сайт компании «Пример» на экране ноутбука: форма заявки, заявка передана в 1С'],
-            'shop' => ['laptop-shop.jpg', 1024, 'Интернет-магазин компании «Пример» на экране ноутбука: каталог с ценами и остатками из 1С'],
-            'bot' => ['phone-bot.jpg', 1280, 'Telegram-бот компании «Пример» на экране телефона: статус заказа и доставка'],
-            'app' => ['phone-app.jpg', 1280, 'Mini App компании «Пример» в Telegram на экране телефона: каталог и заказ'],
-        ][$kind] ?? null;
-        if ($photo) {
-            $f = '/local/gomark-services/img/' . $photo[0];
-            if (is_file($_SERVER['DOCUMENT_ROOT'] . $f)) {
-                return '<img class="gmd-photo' . ($photo[1] === 1024 ? ' gmd-photo--sq' : '') . '" src="' . $f . '?v=' . filemtime($_SERVER['DOCUMENT_ROOT'] . $f) . '" alt="' . self::h($photo[2]) . '" width="1024" height="' . $photo[1] . '" loading="lazy" decoding="async">';
-            }
         }
         if ($kind === 'bot') {
             return '<div class="gmd-phone" aria-hidden="true"><div class="gmd-ph-top"><span class="gmd-ava">П</span><span><b>Пример — бот</b><small>бот</small></span></div>'
