@@ -16,6 +16,7 @@
 
   /* ---------- значки (Carbon-подобные, линейные) ---------- */
   var I = {
+    talk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L4.5 20l1.3-3.6C4.4 15 3.5 13.1 3.5 11c0-3.9 3.8-7 8.5-7z"/></svg>',
     spark: '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M17 3l2.2 6.8L26 12l-6.8 2.2L17 21l-2.2-6.8L8 12l6.8-2.2zM8 19l1.1 3.4L12.5 23.5l-3.4 1.1L8 28l-1.1-3.4L3.5 23.5l3.4-1.1z"/></svg>',
     x: '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M24 9.4L22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6z"/></svg>',
     send: '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M27.71 4.29a1 1 0 0 0-1.05-.23l-22 8a1 1 0 0 0 0 1.87l9.6 3.84 3.84 9.6a1 1 0 0 0 .9.63 1 1 0 0 0 .92-.66l8-22a1 1 0 0 0-.21-1.05zM19 24.2l-2.79-7L21 12.41 19.59 11l-4.83 4.83L7.8 13l16.53-6z"/></svg>',
@@ -173,7 +174,8 @@
   root.id = 'gm-fab';
   root.innerHTML =
     '<div class="gmc-tips" aria-live="polite"></div>' +
-    '<button type="button" class="gmc-launch" aria-label="Открыть помощника ' + NAME + '" aria-expanded="false">' + I.spark + '<span class="gmc-badge" hidden></span></button>' +
+    '<div class="gmc-pill"><button type="button" class="gmc-talk" data-act="talk" aria-label="Написать менеджеру" title="Написать менеджеру">' + I.talk + '</button>' +
+    '<button type="button" class="gmc-launch" aria-label="Открыть помощника ' + NAME + '" aria-expanded="false">' + I.spark + '<span class="gmc-badge" hidden></span></button></div>' +
     '<div class="gmc-bar"><div class="gmc-chips"></div><div class="gmc-inrow">' + inputHTML('b') + '<button type="button" class="gmc-sq" data-act="callback" aria-label="Заказать звонок" title="Заказать звонок">' + I.phone + '</button></div></div>' +
     '<section class="gmc-panel" role="dialog" aria-label="Помощник ' + NAME + '">' +
       '<div class="gmc-head"><button type="button" class="gmc-ib" data-act="menu" aria-label="Меню" aria-haspopup="true">' + I.menu + '</button>' +
@@ -790,6 +792,7 @@
       }
       if (act === 'callback') { open(); bot([{p: 'Оставьте имя и телефон — менеджер перезвонит.'}, {form: 'callback'}]); }
       if (act === 'question') toManager('');
+      if (act === 'talk') { if (ME.auth && LIVE.live) { open(); show('tickets'); } else toManager(''); }
       if (act === 'tickets') show('tickets');
       if (act === 'newticket') show('new', pendingCtx);
     });

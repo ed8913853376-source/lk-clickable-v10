@@ -31,7 +31,7 @@
 /* 2. строка ввода (после нажатия на кнопку) */
 #gm-fab .gmc-bar{display:none;position:absolute;right:0;bottom:0;width:min(448px,calc(100vw - 32px))}
 #gm-fab.is-bar .gmc-bar{display:block}
-#gm-fab.is-bar .gmc-launch,#gm-fab.is-bar .gmc-tips,#gm-fab.is-open .gmc-launch,#gm-fab.is-open .gmc-tips{display:none}
+#gm-fab.is-bar .gmc-pill,#gm-fab.is-bar .gmc-tips,#gm-fab.is-open .gmc-pill,#gm-fab.is-open .gmc-tips{display:none}
 #gm-fab .gmc-bar .gmc-chips{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-bottom:8px}
 
 /* поле ввода — общее для строки и окна */
@@ -179,3 +179,10 @@
 .gm-tk-list .gmc-st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#E0E0E0}
 .gm-tk-list .gmc-st.is-new{background:#D0E2FF;color:#002D9C}.gm-tk-list .gmc-st.is-work{background:#E8DAFF;color:#491D8B}
 .gm-tk-list .gmc-st.is-wait{background:#FCF4D6;color:#8E6A00}.gm-tk-list .gmc-st.is-done{background:#DEFBE6;color:#0E6027}
+
+/* 14.12 — кнопка-овал по образцу владельца: тёмный овал со значком сообщения + круг помощника */
+#gm-fab .gmc-pill{display:flex;align-items:center}
+#gm-fab .gmc-talk{display:flex;align-items:center;justify-content:flex-start;height:48px;width:72px;margin-right:-28px;padding:0 0 0 16px;border:0;
+  border-radius:24px 0 0 24px;background:#1C1C1E;color:#F1C21B;box-shadow:0 4px 16px rgba(0,0,0,.2);transition:background-color .15s}
+#gm-fab .gmc-talk:hover{background:#2C2C2E}
+#gm-fab .gmc-talk svg{width:22px;height:22px}
