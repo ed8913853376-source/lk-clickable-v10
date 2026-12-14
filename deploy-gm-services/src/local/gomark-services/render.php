@@ -341,6 +341,7 @@ final class GmServices
                 . '<span class="gms-link">Подробнее ' . self::arrow() . '</span></span></a>';
         }
         $o .= '</div></section>';
+        if ($s['code'] === 'dev') $o .= self::demoDir($s);
         // FAQ
         if (!empty(self::FAQ[$s['code']])) {
             $o .= '<section class="gms-faq gms-split px"><div><h2 class="gms-h2">Частые вопросы</h2><p class="gms-muted">Не нашли ответ — '
@@ -391,6 +392,7 @@ final class GmServices
             }
             $o .= '</ul></section>';
         }
+        $o .= self::demoOne($e);
         if ($rest !== '' && trim(strip_tags($rest)) !== '') {
             $o .= '<section class="gms-text px">' . $rest . '</section>';
         }
@@ -407,6 +409,120 @@ final class GmServices
             }
         }
         return $o . '</div>';
+    }
+
+
+    /* ---------- наглядные примеры: «Сайты и боты» (14.12) ----------
+       Макеты нарисованы разметкой (не картинки), данные вымышленные — компания «Пример». Тексты — черновик Claude. */
+    private const DEMO = [
+        'sayt-na-bitrix' => ['kind' => 'site', 'short' => 'Заявки с сайта сразу у менеджера в 1С',
+            'flow' => [['Посетитель оставляет заявку', 'Форма, звонок или чат — с любой страницы сайта.'],
+                ['Заявка уходит в 1С', 'С именем, телефоном, страницей и рекламным источником — без ручного ввода.'],
+                ['Менеджер отвечает', 'Видит заявку у себя в 1С и связывается с клиентом.'],
+                ['Цены и услуги — из 1С', 'Меняете цену в 1С — она обновляется на сайте.']]],
+        'internet-magazin' => ['kind' => 'shop', 'short' => 'Товары, цены и остатки из 1С, заказы — в 1С',
+            'flow' => [['Каталог приходит из 1С', 'Товары, фото, цены и остатки выгружаются по расписанию.'],
+                ['Покупатель оформляет заказ', 'Корзина, доставка, оплата картой, через СБП или по счёту.'],
+                ['Заказ — в 1С', 'С оплатой и данными покупателя: менеджер собирает и отгружает.'],
+                ['Статус — покупателю', '«Собран», «Отгружен» из 1С возвращаются на сайт и в письмо.']]],
+        'telegram-bot' => ['kind' => 'bot', 'short' => 'Статусы заказов и заявки прямо в Telegram',
+            'flow' => [['Клиент пишет боту', 'Или нажимает кнопку: «Где мой заказ», «Счёт», «Записаться».'],
+                ['Бот берёт данные из 1С', 'Статус заказа, остаток, сумму к оплате, свободное время.'],
+                ['Бот сообщает сам', 'Заказ собран, отгружен, оплачен — уведомление приходит без запроса.'],
+                ['Вопросы — менеджеру', 'Если бот не знает ответа, переписка уходит менеджеру в 1С.']]],
+        'telegram-mini-app' => ['kind' => 'app', 'short' => 'Каталог и заказ внутри Telegram без установки',
+            'flow' => [['Открывает в Telegram', 'Кнопка в боте или ссылка — приложение без установки.'],
+                ['Каталог из 1С', 'Товары, цены и наличие — те же, что в 1С и на сайте.'],
+                ['Заказ и оплата', 'Корзина и оплата внутри Telegram, клиент уже узнан по аккаунту.'],
+                ['Заказ — в 1С', 'Статус возвращается в Mini App и сообщением в чат.']]],
+    ];
+
+    private static function demoCode(array $e): string
+    {
+        return (string)($e['code'] ?? basename(trim((string)$e['url'], '/')));
+    }
+
+    /** Макет: site | shop | bot | app. Только разметка, вымышленные данные. */
+    private static function mock(string $kind): string
+    {
+        $bar = function (string $host) { return '<div class="gmd-bar"><i></i><i></i><i></i><span>' . $host . '</span></div>'; };
+        if ($kind === 'site') {
+            return '<div class="gmd-browser" aria-hidden="true">' . $bar('primer-servis.ru') . '<div class="gmd-scr gmd-site">'
+                . '<div class="gmd-nav"><b>Пример</b><span>Услуги</span><span>Цены</span><span>Контакты</span></div>'
+                . '<div class="gmd-hero"><div class="gmd-h">Ремонт и обслуживание техники</div><div class="gmd-p">Выезд мастера в день обращения</div>'
+                . '<div class="gmd-form"><span>Имя</span><span>Телефон</span><em>Оставить заявку</em></div></div>'
+                . '<div class="gmd-tiles"><div><b>Диагностика</b><span>от 500 ₽</span></div><div><b>Ремонт</b><span>от 1 500 ₽</span></div><div><b>Обслуживание</b><span>от 2 900 ₽</span></div></div>'
+                . '<div class="gmd-toast"><i></i>Заявка №318 передана в 1С</div></div></div>';
+        }
+        if ($kind === 'shop') {
+            $items = [['Кофемашина', '24 990', 12], ['Чайник', '3 490', 41], ['Блендер', '7 290', 0], ['Тостер', '4 190', 6]];
+            $o = '<div class="gmd-browser" aria-hidden="true">' . $bar('shop-primer.ru') . '<div class="gmd-scr gmd-shop">'
+                . '<div class="gmd-nav"><b>Пример</b><span class="gmd-search">Поиск по каталогу</span><span class="gmd-cart">Корзина · 2</span></div>'
+                . '<div class="gmd-prods">';
+            foreach ($items as $i => [$n, $p, $q]) {
+                $o .= '<div class="gmd-prod"><div class="gmd-ph gmd-ph--' . $i . '"></div><b>' . $n . '</b><span class="gmd-price">' . $p . ' ₽</span>'
+                    . '<span class="' . ($q ? 'gmd-in' : 'gmd-out') . '">' . ($q ? 'В наличии: ' . $q . ' шт' : 'Под заказ') . '</span><em>В корзину</em></div>';
+            }
+            return $o . '</div><div class="gmd-toast"><i></i>Цены и остатки из 1С · 5 мин назад</div></div></div>';
+        }
+        if ($kind === 'bot') {
+            return '<div class="gmd-phone" aria-hidden="true"><div class="gmd-ph-top"><span class="gmd-ava">П</span><span><b>Пример — бот</b><small>бот</small></span></div>'
+                . '<div class="gmd-chat">'
+                . '<div class="gmd-b">Здравствуйте, Анна! Заказ №1024 собран и готов к выдаче.<div class="gmd-kb"><span>Где забрать</span><span>Оплатить 4 590 ₽</span></div></div>'
+                . '<div class="gmd-u">Можно доставку завтра?</div>'
+                . '<div class="gmd-b">Да, оформил доставку на 15.12, 10:00–14:00. Курьер позвонит заранее.</div>'
+                . '<div class="gmd-b gmd-b--n"><small>Уведомление</small>Заказ №1024 <b>передан курьеру</b></div>'
+                . '</div><div class="gmd-ph-in">Сообщение</div></div>';
+        }
+        // app — Mini App
+        $tiles = [['Кофемашина', '24 990'], ['Чайник', '3 490'], ['Блендер', '7 290'], ['Тостер', '4 190']];
+        $o = '<div class="gmd-phone" aria-hidden="true"><div class="gmd-ph-top gmd-ph-top--app"><span>Закрыть</span><b>Пример</b><span>···</span></div>'
+            . '<div class="gmd-app"><div class="gmd-chips"><span class="is-on">Кухня</span><span>Уборка</span><span>Климат</span></div><div class="gmd-agrid">';
+        foreach ($tiles as $i => [$n, $p]) {
+            $o .= '<div class="gmd-at"><div class="gmd-ph gmd-ph--' . $i . '"></div><b>' . $n . '</b><span>' . $p . ' ₽</span>' . ($i < 2 ? '<em>1</em>' : '<i>+</i>') . '</div>';
+        }
+        return $o . '</div></div><div class="gmd-main">Оформить заказ · 28 480 ₽</div></div>';
+    }
+
+    /** Направление «Сайты и боты»: четыре решения на одном примере + схема обмена с 1С. */
+    private static function demoDir(array $s): string
+    {
+        $items = array_values(array_filter($s['items'] ?? [], function ($e) { return isset(self::DEMO[self::demoCode($e)]); }));
+        if (!$items) return '';
+        $o = '<section class="gmd gmd--dir px" id="gms-demo"><div class="gmd-head"><h2 class="gms-h2">Как это выглядит и работает</h2>'
+            . '<p class="gmd-lead">Четыре решения на примере одной компании. Всё связано с вашей 1С: товары и цены приходят на сайт и в Telegram, заказы и заявки — в 1С.</p></div>'
+            . '<div class="gms-g4 gmd-grid">';
+        foreach ($items as $e) {
+            $c = self::DEMO[self::demoCode($e)];
+            $o .= '<a class="gmd-item" href="' . self::h($e['url']) . '"><span class="gmd-stage gmd-stage--' . $c['kind'] . '">' . self::mock($c['kind']) . '</span>'
+                . '<span class="gmd-cap"><b>' . self::h($e['name']) . '</b><span>' . self::h($c['short']) . '</span><span class="gms-link">Подробнее ' . self::arrow() . '</span></span></a>';
+        }
+        $o .= '</div>' . self::flow1c(array_map(function ($e) { return $e['name']; }, $items))
+            . '<p class="gmd-note">Пример: компания «Пример», товары, цены и имена вымышленные.</p></section>';
+        return $o;
+    }
+
+    /** Схема обмена с 1С: каналы ⇄ 1С. */
+    private static function flow1c(array $channels): string
+    {
+        $o = '<div class="gmd-flow"><div class="gmd-flow__a">';
+        foreach ($channels as $ch) $o .= '<span>' . self::h($ch) . '</span>';
+        return $o . '</div><div class="gmd-flow__m"><div class="gmd-arr gmd-arr--r"><span>Заявки, заказы, оплаты, клиенты</span></div>'
+            . '<div class="gmd-arr gmd-arr--l"><span>Товары, цены, остатки, статусы заказов</span></div></div>'
+            . '<div class="gmd-flow__b"><b>1С</b><span>УТ · УНФ · ERP · Бухгалтерия</span></div></div>';
+    }
+
+    /** Страница услуги: крупный пример + как это работает с 1С. */
+    private static function demoOne(array $e): string
+    {
+        $c = self::DEMO[self::demoCode($e)] ?? null;
+        if (!$c) return '';
+        $o = '<section class="gmd gmd--one gms-split px"><div class="gmd-stage gmd-stage--big gmd-stage--' . $c['kind'] . '">' . self::mock($c['kind']) . '</div>'
+            . '<div class="gmd-how"><h2 class="gms-h2">Как это работает</h2><p class="gmd-lead">' . self::h($c['short']) . '.</p><ol>';
+        foreach ($c['flow'] as $i => [$t, $x]) {
+            $o .= '<li><span class="gmd-n">0' . ($i + 1) . '</span><span><b>' . self::h($t) . '</b><span>' . self::h($x) . '</span></span></li>';
+        }
+        return $o . '</ol><p class="gmd-note">Пример: компания «Пример», данные вымышленные.</p></div></section>';
     }
 
     private static function faqScript(): string
