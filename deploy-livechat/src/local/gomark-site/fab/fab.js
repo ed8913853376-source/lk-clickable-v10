@@ -174,7 +174,7 @@
   root.id = 'gm-fab';
   root.innerHTML =
     '<div class="gmc-tips" aria-live="polite"></div>' +
-    '<div class="gmc-pill"><button type="button" class="gmc-talk" data-act="talk" aria-label="Написать менеджеру" title="Написать менеджеру">' + I.talk + '</button>' +
+    '<div class="gmc-pill"><button type="button" class="gmc-talk" data-act="talk" aria-label="Открыть помощника ' + NAME + '" title="Чат с GoMark">' + I.talk + '</button>' +
     '<button type="button" class="gmc-launch" aria-label="Открыть помощника ' + NAME + '" aria-expanded="false">' + I.spark + '<span class="gmc-badge" hidden></span></button></div>' +
     '<div class="gmc-bar"><div class="gmc-chips"></div><div class="gmc-inrow">' + inputHTML('b') + '<button type="button" class="gmc-sq" data-act="callback" aria-label="Заказать звонок" title="Заказать звонок">' + I.phone + '</button></div></div>' +
     '<section class="gmc-panel" role="dialog" aria-label="Помощник ' + NAME + '">' +
@@ -774,10 +774,12 @@
     tipsEl = root.querySelector('.gmc-tips');
     var menu = root.querySelector('.gmc-menu');
 
-    root.querySelector('.gmc-launch').addEventListener('click', function () {
+    // значок сообщения и звёздочка открывают одно и то же окно помощника
+    function launch() {
       if (state.msgs.length) { open(); return; }
       setMode('bar'); chipsInto(root.querySelector('.gmc-bar .gmc-chips'), true);
-    });
+    }
+    root.querySelector('.gmc-launch').addEventListener('click', launch);
 
     root.addEventListener('click', function (e) {
       var a = e.target.closest('[data-act]'); if (!a) { if (!e.target.closest('.gmc-menu')) menu.classList.remove('is-on'); return; }
@@ -792,7 +794,7 @@
       }
       if (act === 'callback') { open(); bot([{p: 'Оставьте имя и телефон — менеджер перезвонит.'}, {form: 'callback'}]); }
       if (act === 'question') toManager('');
-      if (act === 'talk') { if (ME.auth && LIVE.live) { open(); show('tickets'); } else toManager(''); }
+      if (act === 'talk') launch();
       if (act === 'tickets') show('tickets');
       if (act === 'newticket') show('new', pendingCtx);
     });
