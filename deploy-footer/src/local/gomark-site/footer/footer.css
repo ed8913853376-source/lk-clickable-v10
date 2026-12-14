@@ -1,3 +1,10 @@
+/* шрифт IBM Plex (файлы главной) — чтобы футер и помощник выглядели одинаково во всех разделах */
+@font-face{font-family:"G4 Plex";font-style:normal;font-weight:300;font-display:swap;src:url(/local/gomark-home/assets/fonts/ibm-plex-sans-cyrillic-300-normal.woff2) format("woff2");unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:"G4 Plex";font-style:normal;font-weight:300;font-display:swap;src:url(/local/gomark-home/assets/fonts/ibm-plex-sans-latin-300-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"G4 Plex";font-style:normal;font-weight:400;font-display:swap;src:url(/local/gomark-home/assets/fonts/ibm-plex-sans-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:"G4 Plex";font-style:normal;font-weight:400;font-display:swap;src:url(/local/gomark-home/assets/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"G4 Plex";font-style:normal;font-weight:500 600;font-display:swap;src:url(/local/gomark-home/assets/fonts/ibm-plex-sans-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:"G4 Plex";font-style:normal;font-weight:500 600;font-display:swap;src:url(/local/gomark-home/assets/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* GoMark 14.12.2026 — футер сайта (вместо стандартного футера Аспро, он скрыт). */
 #footer.footer{display:none!important}
 .gmf{background:#161616;color:#C6C6C6;font-family:"G4 Plex","IBM Plex Sans",-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;margin-top:8px}
