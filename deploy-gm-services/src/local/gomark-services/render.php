@@ -235,7 +235,14 @@ final class GmServices
             preg_match_all('~<li[^>]*>(.*?)</li>~su', $m[1], $li);
             $steps = array_values(array_filter(array_map(static fn($x) => trim(strip_tags($x)), $li[1])));
         }
-        $rest = trim(preg_replace(['~<h3[^>]*>\s*(Что входит|Как работаем)\s*</h3>~u', '~<ul[^>]*>.*?</ul>~su', '~<ol[^>]*>.*?</ol>~su'], '', $html, 1));
+        $rest = preg_replace('~<h[2-4][^>]*>\s*(Что входит|Как работаем)\s*</h[2-4]>~u', '', $html);
+        if ($incl) {
+            $rest = preg_replace('~<ul[^>]*>.*?</ul>~su', '', $rest, 1);
+        }
+        if ($steps) {
+            $rest = preg_replace('~<ol[^>]*>.*?</ol>~su', '', $rest, 1);
+        }
+        $rest = trim((string)$rest);
         return [$incl, $steps, $rest];
     }
 
